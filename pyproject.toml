@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "watcher"
+version = "0.1.0"
+description = ""
+authors = ["Paul McLear <paul.mclear@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+requests = "^2.32.3"
+bs4 = "^0.0.2"
+typer = "^0.15.1"
+
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.9.7"
+mypy = "^1.15.0"
+
+[tool.ruff.format]
+quote-style = "single"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

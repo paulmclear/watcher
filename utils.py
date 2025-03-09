@@ -1,4 +1,5 @@
 import os
+import typing as t
 import datetime as dt
 import hashlib
 
@@ -6,13 +7,14 @@ from bs4 import BeautifulSoup
 import requests
 
 
-def create_get_data_dir(url: str) -> str:
+def create_get_data_dir(key: str, url: str) -> str:
     url_hashed = hashlib.md5(url.encode()).hexdigest()
+    dir_key = '{}_{}'.format(key, url_hashed)
     try:
-        os.mkdir('data/{}'.format(url_hashed))
+        os.mkdir(f'data/{dir_key}')
     except FileExistsError:
         pass
-    return url_hashed
+    return dir_key
 
 
 def fetch_page(url: str) -> str:
@@ -20,23 +22,30 @@ def fetch_page(url: str) -> str:
     return rv.text
 
 
-def remove_tags(html: str) -> str:
+def remove_tags(html: str, tags: t.Optional[list[str]] = None) -> str:
     # parse html content
     soup = BeautifulSoup(html, 'html.parser')
 
-    for data in soup(['style', 'script', 'input']):
-        # Remove tags
-        data.decompose()
+    if not tags:
+        tags = ['style', 'script', 'input']
+
+    for descoped_tag in tags:
+        for tag in soup.find_all(descoped_tag):
+            tag.decompose()
 
     # return data by retrieving the tag content
-    return ' '.join(soup.stripped_strings)
+    return soup
+
+
+def chunk_text(text: str, chunk_size: int) -> list:
+    return [text[i:i + chunk_size] for i in range(0, len(text), chunk_size)]
 
 
 def get_timestamp() -> int:
     return int(dt.datetime.now(dt.timezone.utc).timestamp())
 
 
-def save_page(url: str, timestamp: int, page: str, data_dir: str):
+def save_page(timestamp: int, page: str, data_dir: str):
     with open('data/{}/{}.html'.format(data_dir, timestamp), 'w') as f:
         f.write(page)
 

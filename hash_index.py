@@ -15,6 +15,10 @@ class HashIndex:
     def add_entry(self, timestamp: int, h_value: str) -> None:
         self.index.append({'ts': timestamp, 'h': h_value})
 
+    def delete_entry(self, index: int) -> None:
+        self.index.pop(index)
+        self.save()
+
     def get_entry(self, index: int) -> dict:
         return self.index[index]
 

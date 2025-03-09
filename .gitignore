@@ -126,4 +126,4 @@ cython_debug/
 .*_cache/
 
 /data
-config.json
+config*.json

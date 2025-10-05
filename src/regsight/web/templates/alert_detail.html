@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Alert Details - RegSight Watcher{% endblock %}
+
+{% block content %}
+<div x-data="alertDetail('{{ alert_uuid }}')" x-init="loadAlert()">
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="/ui/alerts" class="btn btn-ghost btn-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Alerts
+        </a>
+    </div>
+
+    <!-- Loading State -->
+    <div x-show="loading" class="flex justify-center py-12">
+        <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Alert Content -->
+    <div x-show="!loading && alert" x-cloak>
+        <!-- Alert Header -->
+        <div class="card bg-base-100 shadow-xl mb-6">
+            <div class="card-body">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h1 class="text-2xl font-bold mb-2" x-text="alert.watcher.source.title"></h1>
+                        <a :href="alert.watcher.source.url"
+                           target="_blank"
+                           class="link link-primary"
+                           x-text="alert.watcher.source.url">
+                        </a>
+                    </div>
+
+                    <span class="badge badge-lg"
+                          :class="{
+                              'badge-error': alert.status === 'NOT_STARTED',
+                              'badge-warning': alert.status === 'IN_PROGRESS',
+                              'badge-success': alert.status === 'CLOSED'
+                          }"
+                          x-text="formatStatus(alert.status)">
+                    </span>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Metadata -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <span class="text-sm opacity-70">Detected</span>
+                        <div class="font-medium" x-text="formatDate(alert.new_snapshot.timestamp)"></div>
+                    </div>
+                    <div>
+                        <span class="text-sm opacity-70">Comparison Strategy</span>
+                        <div class="font-medium" x-text="alert.watcher.comparison_strategy"></div>
+                    </div>
+                    <div>
+                        <span class="text-sm opacity-70">Assigned To</span>
+                        <div class="font-medium" x-text="alert.assigned_to || 'Unassigned'"></div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-actions justify-end mt-4">
+                    <template x-if="alert.status === 'NOT_STARTED'">
+                        <button @click="assignToMe()" class="btn btn-primary">
+                            Assign to Me
+                        </button>
+                    </template>
+
+                    <template x-if="alert.status === 'IN_PROGRESS' && !alert.assigned_to">
+                        <button @click="assignToMe()" class="btn btn-primary">
+                            Assign to Me
+                        </button>
+                    </template>
+
+                    <template x-if="alert.status !== 'CLOSED'">
+                        <button @click="showCloseModal = true" class="btn btn-success">
+                            Close Alert
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div x-show="alert.notes" class="alert alert-info mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div>
+                <h3 class="font-bold">Notes</h3>
+                <div class="text-sm" x-text="alert.notes"></div>
+            </div>
+        </div>
+
+        <!-- Diff View -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h2 class="card-title">Content Comparison</h2>
+
+                <div class="tabs tabs-boxed">
+                    <a class="tab" :class="{ 'tab-active': diffView === 'diff' }" @click="diffView = 'diff'">
+                        Side-by-Side Diff
+                    </a>
+                    <a class="tab" :class="{ 'tab-active': diffView === 'old' }" @click="diffView = 'old'">
+                        Old Version
+                    </a>
+                    <a class="tab" :class="{ 'tab-active': diffView === 'new' }" @click="diffView = 'new'">
+                        New Version
+                    </a>
+                </div>
+
+                <div class="mt-4">
+                    <!-- Diff View -->
+                    <div x-show="diffView === 'diff'" x-html="diffHtml"></div>
+
+                    <!-- Old Version -->
+                    <div x-show="diffView === 'old'">
+                        <div class="mockup-browser border border-base-300">
+                            <div class="mockup-browser-toolbar">
+                                <div class="input" x-text="alert.watcher.source.url"></div>
+                            </div>
+                            <div class="px-4 py-6 border-t border-base-300 max-h-96 overflow-auto">
+                                <iframe :srcdoc="oldContent" class="w-full h-full" style="min-height: 500px"></iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Version -->
+                    <div x-show="diffView === 'new'">
+                        <div class="mockup-browser border border-base-300">
+                            <div class="mockup-browser-toolbar">
+                                <div class="input" x-text="alert.watcher.source.url"></div>
+                            </div>
+                            <div class="px-4 py-6 border-t border-base-300 max-h-96 overflow-auto">
+                                <iframe :srcdoc="newContent" class="w-full h-full" style="min-height: 500px"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Close Alert Modal -->
+    <div x-show="showCloseModal" class="modal modal-open">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Close Alert</h3>
+            <p class="py-4">Add notes about this alert before closing:</p>
+
+            <textarea
+                x-model="closeNotes"
+                class="textarea textarea-bordered w-full"
+                placeholder="Enter notes about the changes reviewed..."
+                rows="4"
+            ></textarea>
+
+            <div class="modal-action">
+                <button @click="showCloseModal = false" class="btn">Cancel</button>
+                <button @click="closeAlert()" class="btn btn-success">Close Alert</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function alertDetail(alertUuid) {
+    return {
+        alertUuid: alertUuid,
+        alert: null,
+        diffHtml: '',
+        oldContent: '',
+        newContent: '',
+        diffView: 'diff',
+        loading: true,
+        showCloseModal: false,
+        closeNotes: '',
+
+        async loadAlert() {
+            try {
+                // Load alert details
+                const alertResponse = await fetch(`/alerts/${this.alertUuid}`);
+                if (!alertResponse.ok) {
+                    if (alertResponse.status === 401) {
+                        window.location.href = '/login';
+                        return;
+                    }
+                    throw new Error('Failed to load alert');
+                }
+                this.alert = await alertResponse.json();
+
+                // Load diff
+                const diffResponse = await fetch(`/alerts/${this.alertUuid}/diff`);
+                if (diffResponse.ok) {
+                    this.diffHtml = await diffResponse.text();
+                }
+
+                this.loading = false;
+            } catch (err) {
+                console.error('Error loading alert:', err);
+                this.loading = false;
+            }
+        },
+
+        async assignToMe() {
+            try {
+                // Get current user
+                const userResponse = await fetch('/auth/me');
+                const user = await userResponse.json();
+
+                // Assign alert
+                const response = await fetch(`/alerts/${this.alertUuid}/assign`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ analyst_email: user.email })
+                });
+
+                if (response.ok) {
+                    this.alert = await response.json();
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: 'Alert assigned successfully'
+                    }));
+                }
+            } catch (err) {
+                console.error('Error assigning alert:', err);
+            }
+        },
+
+        async closeAlert() {
+            try {
+                const response = await fetch(`/alerts/${this.alertUuid}/close`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ notes: this.closeNotes })
+                });
+
+                if (response.ok) {
+                    this.alert = await response.json();
+                    this.showCloseModal = false;
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: 'Alert closed successfully'
+                    }));
+                }
+            } catch (err) {
+                console.error('Error closing alert:', err);
+            }
+        },
+
+        formatStatus(status) {
+            return status.replace('_', ' ');
+        },
+
+        formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+    }
+}
+</script>
+{% endblock %}

@@ -23,7 +23,7 @@ cryptography = "^43.0"
 
 # Authentication & security
 python-jose = {extras = ["cryptography"], version = "^3.3"}
-passlib = {extras = ["bcrypt"], version = "^1.7"}
+bcrypt = "^4.0"
 python-dotenv = "^1.0"
 
 # Web scraping
@@ -35,7 +35,7 @@ markdownify = "^1.1.0"
 apscheduler = "^3.10"
 
 # Validation & DTOs
-pydantic = "^2.0"
+pydantic = {extras = ["email"], version = "^2.0"}
 pydantic-settings = "^2.0"
 
 # CLI (legacy POC - to be replaced)
@@ -51,6 +51,7 @@ pytest-mock = "^3.12"
 factory-boy = "^3.3"
 freezegun = "^1.5"
 responses = "^0.25"
+httpx = "^0.28.1"
 
 # Code quality
 ruff = "^0.9.7"
@@ -60,6 +61,13 @@ pre-commit = "^3.6"
 # Type stubs
 types-requests = "^2.31"
 types-beautifulsoup4 = "^4.12"
+
+# Documentation
+sphinx = "^7.2"
+sphinx-rtd-theme = "^2.0"
+sphinx-autodoc-typehints = "^1.25"
+myst-parser = "^2.0"
+linkify-it-py = "^2.0"
 
 [tool.ruff.format]
 quote-style = "single"

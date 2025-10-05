@@ -8,7 +8,10 @@
       "Bash(poetry run alembic:*)",
       "Bash(poetry run pytest:*)",
       "Bash(mv:*)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(poetry show:*)",
+      "Bash(test -f /Users/paulmclear/projects/RegSight/watcher/.env.example)",
+      "Bash(poetry run sphinx-build:*)"
     ],
     "deny": [],
     "ask": []

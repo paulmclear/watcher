@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from regsight.domain.entities import Alert, Snapshot
+from regsight.domain.entities import Alert, Snapshot, Watcher
 from regsight.infrastructure.comparison.factory import ComparatorFactory
 from regsight.infrastructure.database.repositories import (
     SnapshotRepository,
@@ -47,6 +47,18 @@ class WatcherService:
         self.snapshot_store = snapshot_store
         self.http_fetcher = http_fetcher
         self.comparator_factory = comparator_factory
+
+    def create_watcher(self, watcher: Watcher) -> Watcher:
+        """
+        Create a new watcher.
+
+        Args:
+            watcher: Watcher entity to create
+
+        Returns:
+            Created watcher with UUID assigned
+        """
+        return self.watcher_repo.create(watcher)
 
     def execute_watcher(self, watcher_uuid: str) -> Optional[Alert]:
         """

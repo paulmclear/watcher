@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts - RegSight Watcher{% endblock %}
+
+{% block content %}
+<div x-data="alertsList()" x-init="loadAlerts()">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Alerts</h1>
+
+        <div class="flex gap-2">
+            <!-- Status Filter -->
+            <select x-model="statusFilter" @change="filterAlerts()" class="select select-bordered">
+                <option value="">All Statuses</option>
+                <option value="NOT_STARTED">Not Started</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="CLOSED">Closed</option>
+            </select>
+
+            <!-- Refresh Button -->
+            <button @click="loadAlerts()" class="btn btn-circle btn-ghost">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div x-show="loading" class="flex justify-center py-12">
+        <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Error State -->
+    <div x-show="error" x-transition class="alert alert-error mb-4">
+        <span x-text="error"></span>
+    </div>
+
+    <!-- Empty State -->
+    <div x-show="!loading && filteredAlerts.length === 0" class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-base-content/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <h3 class="mt-2 text-lg font-medium">No alerts</h3>
+        <p class="mt-1 text-sm text-base-content/70">No alerts match your current filter.</p>
+    </div>
+
+    <!-- Alerts Table -->
+    <div x-show="!loading && filteredAlerts.length > 0" class="overflow-x-auto">
+        <table class="table table-zebra">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Watcher</th>
+                    <th>Source</th>
+                    <th>Detected</th>
+                    <th>Assigned To</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="alert in filteredAlerts" :key="alert.uuid">
+                    <tr class="hover">
+                        <td>
+                            <span class="badge"
+                                  :class="{
+                                      'badge-error': alert.status === 'NOT_STARTED',
+                                      'badge-warning': alert.status === 'IN_PROGRESS',
+                                      'badge-success': alert.status === 'CLOSED'
+                                  }"
+                                  x-text="formatStatus(alert.status)">
+                            </span>
+                        </td>
+                        <td>
+                            <div class="font-medium" x-text="alert.watcher.source.title"></div>
+                            <div class="text-sm opacity-70" x-text="alert.watcher.comparison_strategy"></div>
+                        </td>
+                        <td>
+                            <a :href="alert.watcher.source.url"
+                               target="_blank"
+                               class="link link-primary text-sm"
+                               x-text="truncateUrl(alert.watcher.source.url)">
+                            </a>
+                        </td>
+                        <td>
+                            <span class="text-sm" x-text="formatDate(alert.new_snapshot.timestamp)"></span>
+                        </td>
+                        <td>
+                            <span x-show="alert.assigned_to" class="badge badge-outline" x-text="alert.assigned_to"></span>
+                            <span x-show="!alert.assigned_to" class="text-sm opacity-50">Unassigned</span>
+                        </td>
+                        <td>
+                            <a :href="`/ui/alerts/${alert.uuid}`" class="btn btn-sm btn-primary">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+
+        <!-- Stats -->
+        <div class="stats shadow mt-6 w-full">
+            <div class="stat">
+                <div class="stat-title">Total Alerts</div>
+                <div class="stat-value" x-text="allAlerts.length"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Not Started</div>
+                <div class="stat-value text-error" x-text="countByStatus('NOT_STARTED')"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">In Progress</div>
+                <div class="stat-value text-warning" x-text="countByStatus('IN_PROGRESS')"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Closed</div>
+                <div class="stat-value text-success" x-text="countByStatus('CLOSED')"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function alertsList() {
+    return {
+        allAlerts: [],
+        filteredAlerts: [],
+        statusFilter: '',
+        loading: true,
+        error: '',
+
+        async loadAlerts() {
+            this.loading = true;
+            this.error = '';
+
+            try {
+                const response = await fetch('/alerts');
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/login';
+                        return;
+                    }
+                    throw new Error('Failed to load alerts');
+                }
+
+                const data = await response.json();
+                this.allAlerts = data.alerts || [];
+                this.filterAlerts();
+            } catch (err) {
+                this.error = err.message;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        filterAlerts() {
+            if (this.statusFilter) {
+                this.filteredAlerts = this.allAlerts.filter(
+                    alert => alert.status === this.statusFilter
+                );
+            } else {
+                this.filteredAlerts = this.allAlerts;
+            }
+        },
+
+        countByStatus(status) {
+            return this.allAlerts.filter(alert => alert.status === status).length;
+        },
+
+        formatStatus(status) {
+            return status.replace('_', ' ');
+        },
+
+        formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        },
+
+        truncateUrl(url) {
+            if (url.length > 50) {
+                return url.substring(0, 47) + '...';
+            }
+            return url;
+        }
+    }
+}
+</script>
+{% endblock %}

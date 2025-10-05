@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>regsight.domain.entities &mdash; RegSight Watcher 3.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=acc74ff5"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            RegSight Watcher
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/introduction.html">Introduction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/introduction.html#what-is-regsight-watcher">What is RegSight Watcher?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/introduction.html#key-features">Key Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/introduction.html#use-cases">Use Cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/introduction.html#how-it-works">How It Works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/introduction.html#architecture-overview">Architecture Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/introduction.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#system-requirements">System Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#installation-steps">Installation Steps</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#clone-the-repository">1. Clone the Repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#install-poetry">2. Install Poetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#install-dependencies">3. Install Dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#configure-environment">4. Configure Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#set-up-database">5. Set Up Database</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#run-database-migrations">6. Run Database Migrations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#create-admin-user">7. Create Admin User</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#verify-installation">8. Verify Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#quick-test">Quick Test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#docker-installation-alternative">Docker Installation (Alternative)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/installation.html#environment-variables-in-docker">Environment Variables in Docker</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/installation.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/getting-started.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#your-first-watcher">Your First Watcher</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#step-1-access-the-web-interface">Step 1: Access the Web Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#step-2-create-a-watcher-via-api">Step 2: Create a Watcher via API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#step-3-execute-the-watcher">Step 3: Execute the Watcher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#step-4-trigger-a-change">Step 4: Trigger a Change</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#step-5-review-the-alert">Step 5: Review the Alert</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#understanding-comparison-strategies">Understanding Comparison Strategies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#html-strategy">HTML Strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#markdown-strategy">Markdown Strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#text-strategy">Text Strategy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#managing-watchers">Managing Watchers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#list-all-watchers">List All Watchers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#update-a-watcher">Update a Watcher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#delete-a-watcher">Delete a Watcher</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#working-with-alerts">Working with Alerts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#view-all-alerts">View All Alerts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#get-alert-details">Get Alert Details</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#view-html-diff">View HTML Diff</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#assign-alert">Assign Alert</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#close-alert">Close Alert</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#best-practices">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#common-workflows">Common Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#daily-monitoring-workflow">Daily Monitoring Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/getting-started.html#setting-up-new-source">Setting Up New Source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/getting-started.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/user-management.html">User Management</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#user-management-cli">User Management CLI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#creating-users">Creating Users</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#interactive-mode">Interactive Mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#non-interactive-mode">Non-Interactive Mode</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#listing-users">Listing Users</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#deactivating-users">Deactivating Users</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#reactivating-users">Reactivating Users</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#resetting-passwords">Resetting Passwords</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#user-roles-permissions">User Roles &amp; Permissions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#current-version">Current Version</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#planned-for-v4-0">Planned for v4.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#authentication-security">Authentication &amp; Security</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#password-requirements">Password Requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#session-management">Session Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/user-management.html#security-best-practices">Security Best Practices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#advanced-direct-database-access">Advanced: Direct Database Access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#api-based-user-management">API-Based User Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/user-management.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/managing-watchers.html">Managing Watchers</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#watcher-concepts">Watcher Concepts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#sources">Sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#watchers">Watchers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#creating-watchers">Creating Watchers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#via-api">Via API</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#comparison-strategies">Comparison Strategies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#html-strategy-recommended">HTML Strategy (Recommended)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#markdown-strategy">Markdown Strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#text-strategy">Text Strategy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#ignore-patterns">Ignore Patterns</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#common-patterns">Common Patterns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#testing-ignore-patterns">Testing Ignore Patterns</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#updating-watchers">Updating Watchers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#change-strategy">Change Strategy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#enable-disable">Enable/Disable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#update-multiple-fields">Update Multiple Fields</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#deleting-watchers">Deleting Watchers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#manual-execution">Manual Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#listing-watchers">Listing Watchers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#all-watchers">All Watchers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#enabled-only">Enabled Only</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#get-specific-watcher">Get Specific Watcher</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#best-practices">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#troubleshooting">Troubleshooting</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#watcher-not-triggering-alerts">Watcher Not Triggering Alerts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#too-many-false-positives">Too Many False Positives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/managing-watchers.html#execution-failures">Execution Failures</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/managing-watchers.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/reviewing-alerts.html">Reviewing Alerts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/reviewing-alerts.html#alert-lifecycle">Alert Lifecycle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/reviewing-alerts.html#alert-review-workflow">Alert Review Workflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/reviewing-alerts.html#standard-process">Standard Process</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/reviewing-alerts.html#quick-reference">Quick Reference</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/web-interface.html">Web Interface Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#accessing-the-interface">Accessing the Interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#login-page">Login Page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#navigation">Navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#dashboard-alerts-list">Dashboard / Alerts List</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#table-columns">Table Columns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#filtering-alerts">Filtering Alerts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#refresh-button">Refresh Button</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#statistics-cards">Statistics Cards</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#alert-detail-page">Alert Detail Page</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#header-section">Header Section</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#action-buttons">Action Buttons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#back-button">Back Button</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#diff-viewer">Diff Viewer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user-guide/web-interface.html#notes-section">Notes Section</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#assigning-alerts">Assigning Alerts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#closing-alerts">Closing Alerts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#toast-notifications">Toast Notifications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#logout">Logout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#keyboard-shortcuts">Keyboard Shortcuts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#mobile-tablet-support">Mobile / Tablet Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#browser-compatibility">Browser Compatibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#dark-mode">Dark Mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#accessibility">Accessibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#tips-tricks">Tips &amp; Tricks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/web-interface.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Administrator Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../admin-guide/deployment.html">Production Deployment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#server-setup">Server Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#update-system">1. Update System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#install-poetry">2. Install Poetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#create-application-user">3. Create Application User</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#database-setup">Database Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#create-database">1. Create Database</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#secure-mysql">2. Secure MySQL</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#application-deployment">Application Deployment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#clone-repository">1. Clone Repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#install-dependencies">2. Install Dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#configure-environment">3. Configure Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#run-migrations">4. Run Migrations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#create-storage-directory">5. Create Storage Directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../admin-guide/deployment.html#create-admin-user">6. Create Admin User</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#systemd-service">Systemd Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#nginx-configuration">Nginx Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#ssl-certificate">SSL Certificate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#firewall">Firewall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#monitoring-logging">Monitoring &amp; Logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#backup-strategy">Backup Strategy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#maintenance">Maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#health-checks">Health Checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/deployment.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../admin-guide/configuration.html">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/configuration.html#environment-variables">Environment Variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../admin-guide/configuration.html#advanced-settings">Advanced Settings</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../admin-guide/database.html">Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../admin-guide/monitoring.html">Monitoring</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../admin-guide/troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer-guide/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer-guide/api-reference.html">Api Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer-guide/domain-layer.html">Domain Layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer-guide/service-layer.html">Service Layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer-guide/testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer-guide/contributing.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/modules.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html">Domain Layer API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source"><code class="docutils literal notranslate"><span class="pre">Source</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.title"><code class="docutils literal notranslate"><span class="pre">Source.title</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.url"><code class="docutils literal notranslate"><span class="pre">Source.url</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.description"><code class="docutils literal notranslate"><span class="pre">Source.description</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.id"><code class="docutils literal notranslate"><span class="pre">Source.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.uuid"><code class="docutils literal notranslate"><span class="pre">Source.uuid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.created_at"><code class="docutils literal notranslate"><span class="pre">Source.created_at</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.validate_url"><code class="docutils literal notranslate"><span class="pre">Source.validate_url()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.Config"><code class="docutils literal notranslate"><span class="pre">Source.Config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.model_config"><code class="docutils literal notranslate"><span class="pre">Source.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher"><code class="docutils literal notranslate"><span class="pre">Watcher</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.source"><code class="docutils literal notranslate"><span class="pre">Watcher.source</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.comparison_strategy"><code class="docutils literal notranslate"><span class="pre">Watcher.comparison_strategy</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.enabled"><code class="docutils literal notranslate"><span class="pre">Watcher.enabled</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.ignore_patterns"><code class="docutils literal notranslate"><span class="pre">Watcher.ignore_patterns</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.id"><code class="docutils literal notranslate"><span class="pre">Watcher.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.uuid"><code class="docutils literal notranslate"><span class="pre">Watcher.uuid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.created_at"><code class="docutils literal notranslate"><span class="pre">Watcher.created_at</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.storage_key"><code class="docutils literal notranslate"><span class="pre">Watcher.storage_key</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.Config"><code class="docutils literal notranslate"><span class="pre">Watcher.Config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.model_config"><code class="docutils literal notranslate"><span class="pre">Watcher.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot"><code class="docutils literal notranslate"><span class="pre">Snapshot</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.source"><code class="docutils literal notranslate"><span class="pre">Snapshot.source</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.timestamp"><code class="docutils literal notranslate"><span class="pre">Snapshot.timestamp</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.content_hash"><code class="docutils literal notranslate"><span class="pre">Snapshot.content_hash</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.file_path"><code class="docutils literal notranslate"><span class="pre">Snapshot.file_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.id"><code class="docutils literal notranslate"><span class="pre">Snapshot.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.uuid"><code class="docutils literal notranslate"><span class="pre">Snapshot.uuid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.is_different_from"><code class="docutils literal notranslate"><span class="pre">Snapshot.is_different_from()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.Config"><code class="docutils literal notranslate"><span class="pre">Snapshot.Config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.model_config"><code class="docutils literal notranslate"><span class="pre">Snapshot.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert"><code class="docutils literal notranslate"><span class="pre">Alert</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.watcher"><code class="docutils literal notranslate"><span class="pre">Alert.watcher</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.old_snapshot"><code class="docutils literal notranslate"><span class="pre">Alert.old_snapshot</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.new_snapshot"><code class="docutils literal notranslate"><span class="pre">Alert.new_snapshot</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.status"><code class="docutils literal notranslate"><span class="pre">Alert.status</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.assigned_to"><code class="docutils literal notranslate"><span class="pre">Alert.assigned_to</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.notes"><code class="docutils literal notranslate"><span class="pre">Alert.notes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.id"><code class="docutils literal notranslate"><span class="pre">Alert.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.uuid"><code class="docutils literal notranslate"><span class="pre">Alert.uuid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.created_at"><code class="docutils literal notranslate"><span class="pre">Alert.created_at</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.modified_at"><code class="docutils literal notranslate"><span class="pre">Alert.modified_at</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.mark_in_progress"><code class="docutils literal notranslate"><span class="pre">Alert.mark_in_progress()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.close"><code class="docutils literal notranslate"><span class="pre">Alert.close()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.Config"><code class="docutils literal notranslate"><span class="pre">Alert.Config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.model_config"><code class="docutils literal notranslate"><span class="pre">Alert.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User"><code class="docutils literal notranslate"><span class="pre">User</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.username"><code class="docutils literal notranslate"><span class="pre">User.username</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.email"><code class="docutils literal notranslate"><span class="pre">User.email</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.password_hash"><code class="docutils literal notranslate"><span class="pre">User.password_hash</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.is_active"><code class="docutils literal notranslate"><span class="pre">User.is_active</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.id"><code class="docutils literal notranslate"><span class="pre">User.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.uuid"><code class="docutils literal notranslate"><span class="pre">User.uuid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.created_at"><code class="docutils literal notranslate"><span class="pre">User.created_at</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.Config"><code class="docutils literal notranslate"><span class="pre">User.Config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.model_config"><code class="docutils literal notranslate"><span class="pre">User.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy.HTML"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy.HTML</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy.MARKDOWN"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy.MARKDOWN</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy.TEXT"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy.TEXT</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus"><code class="docutils literal notranslate"><span class="pre">AlertStatus</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus.NOT_STARTED"><code class="docutils literal notranslate"><span class="pre">AlertStatus.NOT_STARTED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus.IN_PROGRESS"><code class="docutils literal notranslate"><span class="pre">AlertStatus.IN_PROGRESS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus.CLOSED"><code class="docutils literal notranslate"><span class="pre">AlertStatus.CLOSED</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.DomainException"><code class="docutils literal notranslate"><span class="pre">DomainException</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.SourceNotFoundError"><code class="docutils literal notranslate"><span class="pre">SourceNotFoundError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.WatcherNotFoundError"><code class="docutils literal notranslate"><span class="pre">WatcherNotFoundError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.InvalidStateTransitionError"><code class="docutils literal notranslate"><span class="pre">InvalidStateTransitionError</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/application.html">Application Layer API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService"><code class="docutils literal notranslate"><span class="pre">WatcherService</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.__init__"><code class="docutils literal notranslate"><span class="pre">WatcherService.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.create_watcher"><code class="docutils literal notranslate"><span class="pre">WatcherService.create_watcher()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.execute_watcher"><code class="docutils literal notranslate"><span class="pre">WatcherService.execute_watcher()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.execute_all_enabled"><code class="docutils literal notranslate"><span class="pre">WatcherService.execute_all_enabled()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService"><code class="docutils literal notranslate"><span class="pre">AlertService</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.__init__"><code class="docutils literal notranslate"><span class="pre">AlertService.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.create_alert"><code class="docutils literal notranslate"><span class="pre">AlertService.create_alert()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.get_pending_alerts"><code class="docutils literal notranslate"><span class="pre">AlertService.get_pending_alerts()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.get_in_progress_alerts"><code class="docutils literal notranslate"><span class="pre">AlertService.get_in_progress_alerts()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.get_alert_by_uuid"><code class="docutils literal notranslate"><span class="pre">AlertService.get_alert_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.assign_alert"><code class="docutils literal notranslate"><span class="pre">AlertService.assign_alert()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.close_alert"><code class="docutils literal notranslate"><span class="pre">AlertService.close_alert()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/infrastructure.html">Infrastructure Layer API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.storage.snapshot_store">Storage</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore"><code class="docutils literal notranslate"><span class="pre">SnapshotStore</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator"><code class="docutils literal notranslate"><span class="pre">DiffGenerator</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.comparison.factory">Comparison</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.comparison.factory.ComparatorFactory"><code class="docutils literal notranslate"><span class="pre">ComparatorFactory</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.http.fetcher">HTTP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher"><code class="docutils literal notranslate"><span class="pre">HttpFetcher</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.database.repositories">Database</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository"><code class="docutils literal notranslate"><span class="pre">SourceRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository"><code class="docutils literal notranslate"><span class="pre">WatcherRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository"><code class="docutils literal notranslate"><span class="pre">AlertRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.UserRepository"><code class="docutils literal notranslate"><span class="pre">UserRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/web.html">Web Layer API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/web.html#routes">Routes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/web.html#dependencies">Dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/web.html#authentication">Authentication</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/domain.html">Domain Layer API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source"><code class="docutils literal notranslate"><span class="pre">Source</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.title"><code class="docutils literal notranslate"><span class="pre">Source.title</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.url"><code class="docutils literal notranslate"><span class="pre">Source.url</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.description"><code class="docutils literal notranslate"><span class="pre">Source.description</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.id"><code class="docutils literal notranslate"><span class="pre">Source.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.uuid"><code class="docutils literal notranslate"><span class="pre">Source.uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.created_at"><code class="docutils literal notranslate"><span class="pre">Source.created_at</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.validate_url"><code class="docutils literal notranslate"><span class="pre">Source.validate_url()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.Config"><code class="docutils literal notranslate"><span class="pre">Source.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.Config.from_attributes"><code class="docutils literal notranslate"><span class="pre">Source.Config.from_attributes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Source.model_config"><code class="docutils literal notranslate"><span class="pre">Source.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher"><code class="docutils literal notranslate"><span class="pre">Watcher</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.source"><code class="docutils literal notranslate"><span class="pre">Watcher.source</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.comparison_strategy"><code class="docutils literal notranslate"><span class="pre">Watcher.comparison_strategy</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.enabled"><code class="docutils literal notranslate"><span class="pre">Watcher.enabled</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.ignore_patterns"><code class="docutils literal notranslate"><span class="pre">Watcher.ignore_patterns</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.id"><code class="docutils literal notranslate"><span class="pre">Watcher.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.uuid"><code class="docutils literal notranslate"><span class="pre">Watcher.uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.created_at"><code class="docutils literal notranslate"><span class="pre">Watcher.created_at</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.storage_key"><code class="docutils literal notranslate"><span class="pre">Watcher.storage_key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.Config"><code class="docutils literal notranslate"><span class="pre">Watcher.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.Config.from_attributes"><code class="docutils literal notranslate"><span class="pre">Watcher.Config.from_attributes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Watcher.model_config"><code class="docutils literal notranslate"><span class="pre">Watcher.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot"><code class="docutils literal notranslate"><span class="pre">Snapshot</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.source"><code class="docutils literal notranslate"><span class="pre">Snapshot.source</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.timestamp"><code class="docutils literal notranslate"><span class="pre">Snapshot.timestamp</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.content_hash"><code class="docutils literal notranslate"><span class="pre">Snapshot.content_hash</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.file_path"><code class="docutils literal notranslate"><span class="pre">Snapshot.file_path</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.id"><code class="docutils literal notranslate"><span class="pre">Snapshot.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.uuid"><code class="docutils literal notranslate"><span class="pre">Snapshot.uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.is_different_from"><code class="docutils literal notranslate"><span class="pre">Snapshot.is_different_from()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.Config"><code class="docutils literal notranslate"><span class="pre">Snapshot.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.Config.from_attributes"><code class="docutils literal notranslate"><span class="pre">Snapshot.Config.from_attributes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Snapshot.model_config"><code class="docutils literal notranslate"><span class="pre">Snapshot.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert"><code class="docutils literal notranslate"><span class="pre">Alert</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.watcher"><code class="docutils literal notranslate"><span class="pre">Alert.watcher</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.old_snapshot"><code class="docutils literal notranslate"><span class="pre">Alert.old_snapshot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.new_snapshot"><code class="docutils literal notranslate"><span class="pre">Alert.new_snapshot</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.status"><code class="docutils literal notranslate"><span class="pre">Alert.status</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.assigned_to"><code class="docutils literal notranslate"><span class="pre">Alert.assigned_to</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.notes"><code class="docutils literal notranslate"><span class="pre">Alert.notes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.id"><code class="docutils literal notranslate"><span class="pre">Alert.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.uuid"><code class="docutils literal notranslate"><span class="pre">Alert.uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.created_at"><code class="docutils literal notranslate"><span class="pre">Alert.created_at</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.modified_at"><code class="docutils literal notranslate"><span class="pre">Alert.modified_at</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.mark_in_progress"><code class="docutils literal notranslate"><span class="pre">Alert.mark_in_progress()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.close"><code class="docutils literal notranslate"><span class="pre">Alert.close()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.Config"><code class="docutils literal notranslate"><span class="pre">Alert.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.Config.from_attributes"><code class="docutils literal notranslate"><span class="pre">Alert.Config.from_attributes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.Alert.model_config"><code class="docutils literal notranslate"><span class="pre">Alert.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User"><code class="docutils literal notranslate"><span class="pre">User</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.username"><code class="docutils literal notranslate"><span class="pre">User.username</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.email"><code class="docutils literal notranslate"><span class="pre">User.email</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.password_hash"><code class="docutils literal notranslate"><span class="pre">User.password_hash</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.is_active"><code class="docutils literal notranslate"><span class="pre">User.is_active</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.id"><code class="docutils literal notranslate"><span class="pre">User.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.uuid"><code class="docutils literal notranslate"><span class="pre">User.uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.created_at"><code class="docutils literal notranslate"><span class="pre">User.created_at</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.Config"><code class="docutils literal notranslate"><span class="pre">User.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.Config.from_attributes"><code class="docutils literal notranslate"><span class="pre">User.Config.from_attributes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.entities.User.model_config"><code class="docutils literal notranslate"><span class="pre">User.model_config</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy.HTML"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy.HTML</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy.MARKDOWN"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy.MARKDOWN</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.ComparisonStrategy.TEXT"><code class="docutils literal notranslate"><span class="pre">ComparisonStrategy.TEXT</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus"><code class="docutils literal notranslate"><span class="pre">AlertStatus</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus.NOT_STARTED"><code class="docutils literal notranslate"><span class="pre">AlertStatus.NOT_STARTED</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus.IN_PROGRESS"><code class="docutils literal notranslate"><span class="pre">AlertStatus.IN_PROGRESS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/domain.html#regsight.domain.value_objects.AlertStatus.CLOSED"><code class="docutils literal notranslate"><span class="pre">AlertStatus.CLOSED</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.DomainException"><code class="docutils literal notranslate"><span class="pre">DomainException</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.SourceNotFoundError"><code class="docutils literal notranslate"><span class="pre">SourceNotFoundError</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.WatcherNotFoundError"><code class="docutils literal notranslate"><span class="pre">WatcherNotFoundError</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/domain.html#regsight.domain.exceptions.InvalidStateTransitionError"><code class="docutils literal notranslate"><span class="pre">InvalidStateTransitionError</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/application.html">Application Layer API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService"><code class="docutils literal notranslate"><span class="pre">WatcherService</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.__init__"><code class="docutils literal notranslate"><span class="pre">WatcherService.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.create_watcher"><code class="docutils literal notranslate"><span class="pre">WatcherService.create_watcher()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.execute_watcher"><code class="docutils literal notranslate"><span class="pre">WatcherService.execute_watcher()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.watcher_service.WatcherService.execute_all_enabled"><code class="docutils literal notranslate"><span class="pre">WatcherService.execute_all_enabled()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService"><code class="docutils literal notranslate"><span class="pre">AlertService</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.__init__"><code class="docutils literal notranslate"><span class="pre">AlertService.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.create_alert"><code class="docutils literal notranslate"><span class="pre">AlertService.create_alert()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.get_pending_alerts"><code class="docutils literal notranslate"><span class="pre">AlertService.get_pending_alerts()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.get_in_progress_alerts"><code class="docutils literal notranslate"><span class="pre">AlertService.get_in_progress_alerts()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.get_alert_by_uuid"><code class="docutils literal notranslate"><span class="pre">AlertService.get_alert_by_uuid()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.assign_alert"><code class="docutils literal notranslate"><span class="pre">AlertService.assign_alert()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/application.html#regsight.application.alert_service.AlertService.close_alert"><code class="docutils literal notranslate"><span class="pre">AlertService.close_alert()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/infrastructure.html">Infrastructure Layer API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.storage.snapshot_store">Storage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore"><code class="docutils literal notranslate"><span class="pre">SnapshotStore</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore.__init__"><code class="docutils literal notranslate"><span class="pre">SnapshotStore.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore.save_snapshot"><code class="docutils literal notranslate"><span class="pre">SnapshotStore.save_snapshot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore.load_snapshot"><code class="docutils literal notranslate"><span class="pre">SnapshotStore.load_snapshot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore.delete_old_snapshots"><code class="docutils literal notranslate"><span class="pre">SnapshotStore.delete_old_snapshots()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore.get_snapshot_count"><code class="docutils literal notranslate"><span class="pre">SnapshotStore.get_snapshot_count()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.snapshot_store.SnapshotStore.snapshot_exists"><code class="docutils literal notranslate"><span class="pre">SnapshotStore.snapshot_exists()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator"><code class="docutils literal notranslate"><span class="pre">DiffGenerator</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator.__init__"><code class="docutils literal notranslate"><span class="pre">DiffGenerator.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator.generate_html_diff"><code class="docutils literal notranslate"><span class="pre">DiffGenerator.generate_html_diff()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator.generate_unified_diff"><code class="docutils literal notranslate"><span class="pre">DiffGenerator.generate_unified_diff()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator.load_diff"><code class="docutils literal notranslate"><span class="pre">DiffGenerator.load_diff()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator.diff_exists"><code class="docutils literal notranslate"><span class="pre">DiffGenerator.diff_exists()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.storage.diff_generator.DiffGenerator.delete_diff"><code class="docutils literal notranslate"><span class="pre">DiffGenerator.delete_diff()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.comparison.factory">Comparison</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.comparison.factory.ComparatorFactory"><code class="docutils literal notranslate"><span class="pre">ComparatorFactory</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.comparison.factory.ComparatorFactory.get"><code class="docutils literal notranslate"><span class="pre">ComparatorFactory.get()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.http.fetcher">HTTP</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher"><code class="docutils literal notranslate"><span class="pre">HttpFetcher</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher.__init__"><code class="docutils literal notranslate"><span class="pre">HttpFetcher.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher.fetch"><code class="docutils literal notranslate"><span class="pre">HttpFetcher.fetch()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher.fetch_with_status"><code class="docutils literal notranslate"><span class="pre">HttpFetcher.fetch_with_status()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher.close"><code class="docutils literal notranslate"><span class="pre">HttpFetcher.close()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher.__enter__"><code class="docutils literal notranslate"><span class="pre">HttpFetcher.__enter__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.http.fetcher.HttpFetcher.__exit__"><code class="docutils literal notranslate"><span class="pre">HttpFetcher.__exit__()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/infrastructure.html#module-regsight.infrastructure.database.repositories">Database</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository"><code class="docutils literal notranslate"><span class="pre">SourceRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SourceRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">SourceRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository.get_by_url"><code class="docutils literal notranslate"><span class="pre">SourceRepository.get_by_url()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository.get_all"><code class="docutils literal notranslate"><span class="pre">SourceRepository.get_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository.save"><code class="docutils literal notranslate"><span class="pre">SourceRepository.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SourceRepository.delete"><code class="docutils literal notranslate"><span class="pre">SourceRepository.delete()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository"><code class="docutils literal notranslate"><span class="pre">WatcherRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">WatcherRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">WatcherRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository.get_all_enabled"><code class="docutils literal notranslate"><span class="pre">WatcherRepository.get_all_enabled()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository.get_all"><code class="docutils literal notranslate"><span class="pre">WatcherRepository.get_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository.save"><code class="docutils literal notranslate"><span class="pre">WatcherRepository.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.WatcherRepository.delete"><code class="docutils literal notranslate"><span class="pre">WatcherRepository.delete()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository.get_latest_for_source"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository.get_latest_for_source()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository.get_all_for_source"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository.get_all_for_source()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository.save"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SnapshotRepository.delete_old_snapshots"><code class="docutils literal notranslate"><span class="pre">SnapshotRepository.delete_old_snapshots()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository"><code class="docutils literal notranslate"><span class="pre">AlertRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">AlertRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">AlertRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository.get_by_status"><code class="docutils literal notranslate"><span class="pre">AlertRepository.get_by_status()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository.get_all"><code class="docutils literal notranslate"><span class="pre">AlertRepository.get_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.AlertRepository.save"><code class="docutils literal notranslate"><span class="pre">AlertRepository.save()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.UserRepository"><code class="docutils literal notranslate"><span class="pre">UserRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.UserRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">UserRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.UserRepository.get_by_username"><code class="docutils literal notranslate"><span class="pre">UserRepository.get_by_username()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.UserRepository.get_by_email"><code class="docutils literal notranslate"><span class="pre">UserRepository.get_by_email()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.UserRepository.save"><code class="docutils literal notranslate"><span class="pre">UserRepository.save()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.__init__"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.get_by_url"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.get_by_url()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.get_all"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.get_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.save"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSourceRepository.delete"><code class="docutils literal notranslate"><span class="pre">SQLSourceRepository.delete()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.__init__"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.get_all_enabled"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.get_all_enabled()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.get_all"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.get_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.save"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLWatcherRepository.delete"><code class="docutils literal notranslate"><span class="pre">SQLWatcherRepository.delete()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.__init__"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.get_latest_for_source"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.get_latest_for_source()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.get_all_for_source"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.get_all_for_source()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.save"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLSnapshotRepository.delete_old_snapshots"><code class="docutils literal notranslate"><span class="pre">SQLSnapshotRepository.delete_old_snapshots()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository.__init__"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository.get_by_uuid"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository.get_by_uuid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository.get_by_status"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository.get_by_status()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository.get_all"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository.get_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLAlertRepository.save"><code class="docutils literal notranslate"><span class="pre">SQLAlertRepository.save()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository.__init__"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository.get_by_id"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository.get_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository.get_by_username"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository.get_by_username()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository.get_by_email"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository.get_by_email()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/infrastructure.html#regsight.infrastructure.database.repositories.SQLUserRepository.save"><code class="docutils literal notranslate"><span class="pre">SQLUserRepository.save()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/web.html">Web Layer API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/web.html#routes">Routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/web.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/web.html#authentication">Authentication</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/roadmap.html">Development Roadmap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/roadmap.html#regsight-watcher-development-roadmap-v3-0-clean-slate">RegSight Watcher - Development Roadmap v3.0 (Clean Slate)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#executive-summary">Executive Summary</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#why-clean-slate">Why Clean Slate?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#what-we-learned-from-poc">What We Learned from POC</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#architecture-philosophy">Architecture Philosophy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#clean-architecture-principles">Clean Architecture Principles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#key-architectural-decisions">Key Architectural Decisions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#development-phases">Development Phases</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#phase-1-foundation-week-1">🏗️ Phase 1: Foundation (Week 1)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#phase-2-core-services-week-2">🧱 Phase 2: Core Services (Week 2)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#phase-3-web-interface-week-3">🎨 Phase 3: Web Interface (Week 3)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#phase-4-automation-config-week-4">⚙️ Phase 4: Automation &amp; Config (Week 4)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/roadmap.html#phase-5-testing-deployment-week-5-6">🧪 Phase 5: Testing &amp; Deployment (Week 5-6)</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#data-migration-from-poc">Data Migration from POC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#timeline-summary">Timeline Summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#success-criteria">Success Criteria</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#key-improvements-over-poc">Key Improvements Over POC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#next-steps">Next Steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/roadmap.html#document-revision-history">Document Revision History</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/gap-analysis.html">Gap Analysis</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/gap-analysis.html#gap-analysis-implementation-vs-roadmap-v3-0">Gap Analysis: Implementation vs Roadmap v3.0</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#executive-summary">Executive Summary</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#overall-status-by-phase">Overall Status by Phase</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#phase-1-foundation-domain-layer">Phase 1: Foundation &amp; Domain Layer</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#completed-requirements">✅ Completed Requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#critical-gaps-phase-1">❌ Critical Gaps - Phase 1</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#minor-gaps-phase-1">⚠️ Minor Gaps - Phase 1</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#phase-2-core-services">Phase 2: Core Services</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#id1">✅ Completed Requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#critical-gaps-phase-2">❌ Critical Gaps - Phase 2</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#minor-gaps-phase-2">⚠️ Minor Gaps - Phase 2</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#phase-3-web-interface">Phase 3: Web Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#id2">✅ Completed Requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#critical-gaps-phase-3">❌ Critical Gaps - Phase 3</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#minor-gaps-phase-3">⚠️ Minor Gaps - Phase 3</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#additional-findings-not-in-roadmap-but-important">Additional Findings (Not in Roadmap but Important)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#positive-deviations">✅ Positive Deviations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#potential-issues">❌ Potential Issues</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#summary-of-gaps">Summary of Gaps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#critical-gaps-must-fix">Critical Gaps (Must Fix) 🔴</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#medium-gaps-should-fix">Medium Gaps (Should Fix) 🟡</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#minor-gaps-nice-to-have">Minor Gaps (Nice to Have) 🟢</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#recommendations">Recommendations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#immediate-actions-before-phase-4">Immediate Actions (Before Phase 4)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#phase-4-priorities">Phase 4 Priorities</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../reference/gap-analysis.html#testing-improvements">Testing Improvements</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#conclusion">Conclusion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/gap-analysis.html#appendix-test-coverage-by-phase">Appendix: Test Coverage by Phase</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/changelog.html">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/changelog.html#version-3-0-0-2025-10-05">Version 3.0.0 (2025-10-05)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/changelog.html#future-versions">Future Versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/glossary.html">Glossary</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">RegSight Watcher</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">regsight.domain.entities</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for regsight.domain.entities</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;Domain entities for RegSight Watcher.&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">uuid4</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">field_validator</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.value_objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlertStatus</span><span class="p">,</span> <span class="n">ComparisonStrategy</span>
+
+
+<div class="viewcode-block" id="Source">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Source">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Source</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A regulatory document or webpage to monitor.&quot;&quot;&quot;</span>
+
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">description</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid4</span><span class="p">()))</span>
+    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+
+<div class="viewcode-block" id="Source.validate_url">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Source.validate_url">[docs]</a>
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s1">&#39;url&#39;</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_url</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate that URL is properly formed.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s1">&#39;http://&#39;</span><span class="p">,</span> <span class="s1">&#39;https://&#39;</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Invalid URL: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span></div>
+
+
+<div class="viewcode-block" id="Source.Config">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Source.Config">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+        <span class="n">from_attributes</span> <span class="o">=</span> <span class="kc">True</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Watcher">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Watcher">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Watcher</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Configuration for monitoring a source.&quot;&quot;&quot;</span>
+
+    <span class="n">source</span><span class="p">:</span> <span class="n">Source</span>
+    <span class="n">comparison_strategy</span><span class="p">:</span> <span class="n">ComparisonStrategy</span>
+    <span class="n">enabled</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">ignore_patterns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid4</span><span class="p">()))</span>
+    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">storage_key</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate consistent storage key for this watcher.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;watcher_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">uuid</span><span class="si">}</span><span class="s1">&#39;</span>
+
+<div class="viewcode-block" id="Watcher.Config">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Watcher.Config">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+        <span class="n">from_attributes</span> <span class="o">=</span> <span class="kc">True</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Snapshot">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Snapshot">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Snapshot</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A point-in-time capture of a source.&quot;&quot;&quot;</span>
+
+    <span class="n">source</span><span class="p">:</span> <span class="n">Source</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">content_hash</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid4</span><span class="p">()))</span>
+
+<div class="viewcode-block" id="Snapshot.is_different_from">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Snapshot.is_different_from">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_different_from</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s1">&#39;Snapshot&#39;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compare content hashes.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">content_hash</span> <span class="o">!=</span> <span class="n">other</span><span class="o">.</span><span class="n">content_hash</span></div>
+
+
+<div class="viewcode-block" id="Snapshot.Config">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Snapshot.Config">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+        <span class="n">from_attributes</span> <span class="o">=</span> <span class="kc">True</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Alert">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Alert">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Alert</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;An alert for detected changes.&quot;&quot;&quot;</span>
+
+    <span class="n">watcher</span><span class="p">:</span> <span class="n">Watcher</span>
+    <span class="n">old_snapshot</span><span class="p">:</span> <span class="n">Snapshot</span>
+    <span class="n">new_snapshot</span><span class="p">:</span> <span class="n">Snapshot</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n">AlertStatus</span> <span class="o">=</span> <span class="n">AlertStatus</span><span class="o">.</span><span class="n">NOT_STARTED</span>
+    <span class="n">assigned_to</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">notes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid4</span><span class="p">()))</span>
+    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+    <span class="n">modified_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+
+<div class="viewcode-block" id="Alert.mark_in_progress">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Alert.mark_in_progress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mark_in_progress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">assigned_to</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Transition to in-progress state.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">AlertStatus</span><span class="o">.</span><span class="n">CLOSED</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Cannot reopen closed alert&#39;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">AlertStatus</span><span class="o">.</span><span class="n">IN_PROGRESS</span>
+        <span class="k">if</span> <span class="n">assigned_to</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">assigned_to</span> <span class="o">=</span> <span class="n">assigned_to</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modified_at</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alert.close">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Alert.close">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Transition to closed state.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">AlertStatus</span><span class="o">.</span><span class="n">CLOSED</span>
+        <span class="k">if</span> <span class="n">notes</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">notes</span> <span class="o">=</span> <span class="n">notes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">modified_at</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alert.Config">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.Alert.Config">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+        <span class="n">from_attributes</span> <span class="o">=</span> <span class="kc">True</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="User">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.User">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;System user (analyst).&quot;&quot;&quot;</span>
+
+    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">email</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">password_hash</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">is_active</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid4</span><span class="p">()))</span>
+    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+
+<div class="viewcode-block" id="User.Config">
+<a class="viewcode-back" href="../../../api/domain.html#regsight.domain.entities.User.Config">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+        <span class="n">from_attributes</span> <span class="o">=</span> <span class="kc">True</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, RegSight Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

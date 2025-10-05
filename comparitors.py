@@ -1,6 +1,7 @@
 import abc
 
-from markdownify import markdownify as md
+from markdownify import markdownify
+from bs4 import BeautifulSoup
 
 from utils import has_changed, remove_tags
 
@@ -14,8 +15,11 @@ class AbstractComparitor(abc.ABC):
     def format_for_compare(self, content: str) -> str:
         pass
 
+    def format_for_diff(self, content: str) -> str|list:
+        return self.format_for_compare(content)
 
-class BaseComparitor(AbstractComparitor):
+
+class BaseComparitor():
     def is_different(self, a, b) -> bool:
         changed = has_changed(
             self.format_for_compare(a),
@@ -23,24 +27,28 @@ class BaseComparitor(AbstractComparitor):
         )
         return changed
 
-    @abc.abstractmethod
     def format_for_compare(self, content: str) -> str:
-        pass
+        return content
 
 
 class HTMLComparitor(BaseComparitor, AbstractComparitor):
     def format_for_compare(self, content: str) -> str:
-        # left_comp = BeautifulSoup(page_left, 'html.parser').prettify().splitlines()
-        # right_comp = BeautifulSoup(page_right, 'html.parser').prettify().splitlines()
         return remove_tags(
             content,
             tags=['style', 'script', 'input', 'meta']
         )
-
+    
+    def format_for_diff(self, content: str) -> list[str]:
+        return self.format_for_compare(content).splitlines()
+    
 
 class MarkdownComparitor(BaseComparitor, AbstractComparitor):
     def format_for_compare(self, content: str) -> str:
-        return md(content)
+        content = str(BeautifulSoup(content, 'html.parser').prettify())
+        return markdownify(content)
+
+    def format_for_diff(self, content: str) -> list[str]:
+        return self.format_for_compare(content).splitlines()
 
 
 STRATEGY_MAP = {

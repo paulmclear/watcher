@@ -34,7 +34,7 @@ def remove_tags(html: str, tags: t.Optional[list[str]] = None) -> str:
             tag.decompose()
 
     # return data by retrieving the tag content
-    return soup
+    return str(soup)
 
 
 def chunk_text(text: str, chunk_size: int) -> list:

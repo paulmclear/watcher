@@ -14,24 +14,35 @@ def baseline_all():
         config = json.load(f)
 
     watchers = config['web']
-    for key, url in watchers.items():
-        watcher = WebWatcher(key, url)
-        watcher.refresh_source_data()
+    for key, config in watchers.items():
+        if config['enabled']:
+            watcher = WebWatcher(key, config['url'], config['compare_strategy'])
+            watcher.refresh_source_data()
 
 @app.command()
-def run_all():
+def run_all(force: bool = True):
     with open('config.json') as f:
         config = json.load(f)
 
-    run_web_watchers(config['web'])
+    run_web_watchers(
+        watchers=config['web'],
+        force_refresh=force,
+        force_compare=force
+    )
 
 @app.command()
-def run(key: str, compare_strategy: str = 'MARKDOWN'):
+def run(key: str, force: bool = True):
     with open('config.json') as f:
         config = json.load(f)
 
     if key in config['web']:
-        run_one_web_watcher(key, config['web'][key], compare_strategy=compare_strategy)
+        run_one_web_watcher(
+            key=key,
+            url=config['web'][key]['url'], 
+            compare_strategy=config['web'][key]['compare_strategy'],
+            force_refresh=force,
+            force_compare=force
+        )
     else:
         print('Key not found in config file')
 
@@ -41,29 +52,41 @@ def info(key: str):
         config = json.load(f)
 
     if key in config['web']:
-        watcher = WebWatcher(key, config['web'][key])
+        watcher = WebWatcher(
+            key=key,
+            url=config['web'][key]['url'],
+            compare_strategy=config['web'][key]['compare_strategy']
+        )
         print(watcher.get_info())
     else:
         print('Key not found in config file')
 
 @app.command()
-def compare(key: str, left: int = -2, right: int = -1):
+def compare(key: str, left: int = -2, right: int = -1, compare_strategy: str = 'MARKDOWN'):
     with open('config.json') as f:
         config = json.load(f)
 
     if key in config['web']:
-        watcher = WebWatcher(key, config['web'][key])
-        watcher.compare_pages(left, right, 'HTML')
+        watcher = WebWatcher(
+            key, 
+            url=config['web'][key]['url'],
+            compare_strategy=config['web'][key]['compare_strategy']
+        )
+        watcher.compare_pages(left, right)
     else:
         print('Key not found in config file')
 
 @app.command()
-def show_page(key: str, index: int = -1):
+def show_page(key: str, index: int = -1, compare_strategy: str = 'MARKDOWN'):
     with open('config.json') as f:
         config = json.load(f)
 
     if key in config['web']:
-        watcher = WebWatcher(key, config['web'][key])
+        watcher = WebWatcher(
+            key, 
+            url=config['web'][key]['url'],
+            compare_strategy=config['web'][key]['compare_strategy']
+        )
         watcher.show_page(index)
     else:
         print('Key not found in config file')
@@ -74,7 +97,11 @@ def remove_entry(key: str, entry_index: int):
         config = json.load(f)
 
     if key in config['web']:
-        watcher = WebWatcher(key, config['web'][key])
+        watcher = WebWatcher(
+            key, 
+            url=config['web'][key]['url'],
+            compare_strategy=config['web'][key]['compare_strategy']
+        )
         watcher.remove_entry(entry_index)
         print('Entry removed')
     else:
@@ -86,7 +113,11 @@ def print_files(key: str):
         config = json.load(f)
 
     if key in config['web']:
-        watcher = WebWatcher(key, config['web'][key])
+        watcher = WebWatcher(
+            key, 
+            url=config['web'][key]['url'],
+            compare_strategy=config['web'][key]['compare_strategy']
+        )
         print(watcher.files)
     else:
         print('Key not found in config file')

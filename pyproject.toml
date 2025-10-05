@@ -13,6 +13,8 @@ typer = "^0.15.1"
 flask = "^3.1.0"
 rich = "^13.9.4"
 markdownify = "^1.1.0"
+types-beautifulsoup4 = "^4.12.0.20250204"
+nanoid = "^2.0.0"
 
 
 [tool.poetry.group.dev.dependencies]

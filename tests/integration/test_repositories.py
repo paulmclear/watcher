@@ -294,9 +294,7 @@ class TestSnapshotRepository:
         assert retrieved is not None
         assert retrieved.content_hash == 'hash3'
         # SQLite doesn't preserve timezone, so compare without timezone
-        assert retrieved.timestamp.replace(tzinfo=None) == time3.replace(
-            tzinfo=None
-        )
+        assert retrieved.timestamp.replace(tzinfo=None) == time3.replace(tzinfo=None)
 
     def test_get_latest_snapshot_before_timestamp(self, db_session: Session):
         """Test retrieving latest snapshot before a specific timestamp."""
@@ -406,9 +404,7 @@ class TestAlertRepository:
         db_session.commit()
 
         # Create alert
-        alert = Alert(
-            watcher=watcher, old_snapshot=old_snap, new_snapshot=new_snap
-        )
+        alert = Alert(watcher=watcher, old_snapshot=old_snap, new_snapshot=new_snap)
         saved_alert = alert_repo.save(alert)
 
         assert saved_alert.id is not None

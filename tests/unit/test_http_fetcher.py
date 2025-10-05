@@ -20,9 +20,7 @@ class TestHttpFetcher:
         url = 'https://example.com/test'
         expected_content = '<html><body>Test content</body></html>'
 
-        responses.add(
-            responses.GET, url, body=expected_content, status=200
-        )
+        responses.add(responses.GET, url, body=expected_content, status=200)
 
         content = fetcher.fetch(url)
 
@@ -59,9 +57,7 @@ class TestHttpFetcher:
         # First two calls fail, third succeeds
         responses.add(responses.GET, url, status=500)
         responses.add(responses.GET, url, status=500)
-        responses.add(
-            responses.GET, url, body='<html>Success</html>', status=200
-        )
+        responses.add(responses.GET, url, body='<html>Success</html>', status=200)
 
         content = fetcher.fetch(url)
 
@@ -80,8 +76,7 @@ class TestHttpFetcher:
         assert len(responses.calls) == 1
         assert 'User-Agent' in responses.calls[0].request.headers
         assert (
-            responses.calls[0].request.headers['User-Agent']
-            == 'RegSight-Watcher/3.0'
+            responses.calls[0].request.headers['User-Agent'] == 'RegSight-Watcher/3.0'
         )
 
     @responses.activate
@@ -94,9 +89,7 @@ class TestHttpFetcher:
 
         fetcher.fetch(url)
 
-        assert (
-            responses.calls[0].request.headers['User-Agent'] == 'CustomBot/1.0'
-        )
+        assert responses.calls[0].request.headers['User-Agent'] == 'CustomBot/1.0'
 
     def test_context_manager(self):
         """Test using fetcher as context manager."""

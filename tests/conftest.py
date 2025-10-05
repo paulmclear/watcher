@@ -1,7 +1,8 @@
 """Pytest configuration and shared fixtures."""
 
-import pytest
 from datetime import datetime, timezone
+
+import pytest
 
 from regsight.domain.entities import Alert, Snapshot, Source, Watcher
 from regsight.domain.value_objects import AlertStatus, ComparisonStrategy
@@ -40,9 +41,7 @@ def sample_snapshot(sample_source: Source) -> Snapshot:
 
 
 @pytest.fixture
-def sample_alert(
-    sample_watcher: Watcher, sample_snapshot: Snapshot
-) -> Alert:
+def sample_alert(sample_watcher: Watcher, sample_snapshot: Snapshot) -> Alert:
     """Create a sample alert for testing."""
     old_snapshot = Snapshot(
         source=sample_watcher.source,

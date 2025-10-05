@@ -42,20 +42,14 @@ class TestHTMLComparator:
     def test_ignores_scripts(self, comparator):
         """Test that scripts are ignored."""
         html1 = '<html><body><p>Content</p></body></html>'
-        html2 = (
-            '<html><body><script>alert("test")</script>'
-            '<p>Content</p></body></html>'
-        )
+        html2 = '<html><body><script>alert("test")</script><p>Content</p></body></html>'
 
         assert comparator.is_different(html1, html2) is False
 
     def test_ignores_styles(self, comparator):
         """Test that styles are ignored."""
         html1 = '<html><body><p>Content</p></body></html>'
-        html2 = (
-            '<html><body><style>p{color:red}</style>'
-            '<p>Content</p></body></html>'
-        )
+        html2 = '<html><body><style>p{color:red}</style><p>Content</p></body></html>'
 
         assert comparator.is_different(html1, html2) is False
 

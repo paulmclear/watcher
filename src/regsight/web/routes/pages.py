@@ -42,7 +42,7 @@ def root(request: Request):
     try:
         user = get_current_user(
             access_token=request.cookies.get('access_token'),
-            db=next(iter([]))  # This will fail, but we catch it
+            db=next(iter([])),  # This will fail, but we catch it
         )
         if user:
             return RedirectResponse(url='/ui/alerts', status_code=302)

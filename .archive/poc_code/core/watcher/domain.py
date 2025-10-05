@@ -1,6 +1,6 @@
-import typing as t
 import datetime as dt
 import enum
+import typing as t
 from dataclasses import dataclass
 
 from nanoid import generate as generate_nanoid
@@ -17,12 +17,14 @@ class AlertStatus(enum.Enum):
 
 
 class NanoIdMixin:
-    ''' Mixin to provide nanoid '''
+    """Mixin to provide nanoid"""
+
     nanoid: str = generate_nanoid()
 
 
 class IntIdMixin:
-    ''' Mixin to provide int id '''
+    """Mixin to provide int id"""
+
     id: t.Optional[int] = None
 
 
@@ -33,7 +35,8 @@ class TimestampMixin:
 
 @dataclass
 class Source(NanoIdMixin, IntIdMixin):
-    ''' a source to be watched '''
+    """a source to be watched"""
+
     title: str
     url: str
     description: t.Optional[str] = None
@@ -41,7 +44,8 @@ class Source(NanoIdMixin, IntIdMixin):
 
 @dataclass
 class SourceIndex(NanoIdMixin, IntIdMixin):
-    ''' a source at a point in time '''
+    """a source at a point in time"""
+
     source: Source
     timestamp: int
     hashed: str
@@ -49,7 +53,8 @@ class SourceIndex(NanoIdMixin, IntIdMixin):
 
 @dataclass
 class Watcher(NanoIdMixin, IntIdMixin):
-    ''' Configuration for a source to be watched '''
+    """Configuration for a source to be watched"""
+
     key: str
     data_dir: str
     compare_strategy: str
@@ -58,13 +63,15 @@ class Watcher(NanoIdMixin, IntIdMixin):
 
 @dataclass
 class Alert(NanoIdMixin, IntIdMixin, TimestampMixin):
-    ''' An alert associated with a watcher '''
+    """An alert associated with a watcher"""
+
     watcher: Watcher
     status: AlertStatus
 
 
 @dataclass
 class AlertHistory(NanoIdMixin, IntIdMixin, TimestampMixin):
-    ''' A record of alert history '''
+    """A record of alert history"""
+
     from_status: AlertStatus
     to_status: AlertStatus

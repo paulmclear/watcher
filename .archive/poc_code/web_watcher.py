@@ -3,17 +3,19 @@ from difflib import HtmlDiff
 
 from comparators import STRATEGY_MAP, AbstractComparitor
 from hash_index import HashIndex
-from utils import (create_get_data_dir, fetch_page, get_page_hash,
-                   get_timestamp, open_read_file, remove_tags, save_page)
+from utils import (
+    create_get_data_dir,
+    fetch_page,
+    get_page_hash,
+    get_timestamp,
+    open_read_file,
+    remove_tags,
+    save_page,
+)
 
 
 class WebWatcher:
-    def __init__(
-        self,
-        key: str,
-        url: str,
-        compare_strategy: str = 'MARKDOWN'
-    ):
+    def __init__(self, key: str, url: str, compare_strategy: str = 'MARKDOWN'):
         self.key = key
         self.url = url
         self.data_dir = create_get_data_dir(key, url)
@@ -22,10 +24,7 @@ class WebWatcher:
 
     @property
     def files(self):
-        return [
-            f'{item["ts"]}.html'
-            for item in self.index.index
-        ]
+        return [f'{item["ts"]}.html' for item in self.index.index]
 
     def get_info(self):
         return {
@@ -33,7 +32,9 @@ class WebWatcher:
             'url': self.url,
             'compare_strategy': self.compare_strategy,
             'data_dir': self.data_dir,
-            'baseline_timestamp': dt.datetime.fromtimestamp(self.index.get_entry(0)['ts']),
+            'baseline_timestamp': dt.datetime.fromtimestamp(
+                self.index.get_entry(0)['ts']
+            ),
             'last_checked': dt.datetime.fromtimestamp(self.index.get_entry(-1)['ts']),
         }
 
@@ -108,19 +109,16 @@ class WebWatcher:
 
         left_comp = comparitor.format_for_diff(page_left)
         right_comp = comparitor.format_for_diff(page_right)
-        
+
         # import pdb; pdb.set_trace()
-        
+
         # assert isinstance(left_comp, list)
         # assert isinstance(right_comp, list)
 
         # create a diff file
         print(' <!!!> Change detected ... creating diff file')
         differ = HtmlDiff(wrapcolumn=80)
-        diff = differ.make_file(
-            fromlines=left_comp,
-            tolines=right_comp
-        )
+        diff = differ.make_file(fromlines=left_comp, tolines=right_comp)
         with open(f'data/{self.data_dir}/diff.html', 'w') as f:
             f.write(diff)
 
@@ -132,7 +130,7 @@ def run_one_web_watcher(
     url: str,
     force_refresh: bool = False,
     force_compare: bool = False,
-    compare_strategy: str = 'MARKDOWN'
+    compare_strategy: str = 'MARKDOWN',
 ) -> None:
     print(f':: Checking {key}')
 
@@ -146,10 +144,15 @@ def run_one_web_watcher(
         watcher.compare_pages()
 
 
-def run_web_watchers(watchers: dict[str, dict], force_refresh: bool = False, force_compare: bool = False) -> None:
+def run_web_watchers(
+    watchers: dict[str, dict], force_refresh: bool = False, force_compare: bool = False
+) -> None:
     for key, config in watchers.items():
         if config['enabled']:
             run_one_web_watcher(
-                key, config['url'], force_refresh, 
+                key,
+                config['url'],
+                force_refresh,
                 force_compare,
-                compare_strategy=config['compare_strategy'])
+                compare_strategy=config['compare_strategy'],
+            )

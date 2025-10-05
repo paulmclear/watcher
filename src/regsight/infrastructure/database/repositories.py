@@ -122,9 +122,7 @@ class SnapshotRepository(ABC):
         pass
 
     @abstractmethod
-    def delete_old_snapshots(
-        self, source_id: int, keep_count: int = 100
-    ) -> int:
+    def delete_old_snapshots(self, source_id: int, keep_count: int = 100) -> int:
         """Delete old snapshots, keeping only the most recent."""
         pass
 
@@ -437,9 +435,7 @@ class SQLSnapshotRepository(SnapshotRepository):
         self.session.refresh(model)
         return self._to_domain(model)
 
-    def delete_old_snapshots(
-        self, source_id: int, keep_count: int = 100
-    ) -> int:
+    def delete_old_snapshots(self, source_id: int, keep_count: int = 100) -> int:
         """Delete old snapshots, keeping only the most recent."""
         # Get all snapshots for source, ordered by timestamp descending
         snapshots = (

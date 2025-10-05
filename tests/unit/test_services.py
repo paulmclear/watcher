@@ -70,9 +70,7 @@ class TestAlertService:
 
         alerts = alert_service.get_pending_alerts()
 
-        mock_alert_repo.get_by_status.assert_called_once_with(
-            AlertStatus.NOT_STARTED
-        )
+        mock_alert_repo.get_by_status.assert_called_once_with(AlertStatus.NOT_STARTED)
         assert alerts == []
 
     def test_get_in_progress_alerts(self, alert_service, mock_alert_repo):
@@ -81,9 +79,7 @@ class TestAlertService:
 
         alerts = alert_service.get_in_progress_alerts()
 
-        mock_alert_repo.get_by_status.assert_called_once_with(
-            AlertStatus.IN_PROGRESS
-        )
+        mock_alert_repo.get_by_status.assert_called_once_with(AlertStatus.IN_PROGRESS)
 
     def test_get_alert_by_uuid(self, alert_service, mock_alert_repo):
         """Test getting alert by UUID."""
@@ -170,9 +166,7 @@ class TestWatcherService:
     @pytest.fixture
     def sample_watcher(self):
         """Create sample watcher."""
-        source = Source(
-            id=1, title='Test Source', url='https://example.com/test'
-        )
+        source = Source(id=1, title='Test Source', url='https://example.com/test')
         return Watcher(
             id=1,
             uuid='watcher-123',
@@ -186,9 +180,9 @@ class TestWatcherService:
     ):
         """Test that disabled watcher returns None."""
         sample_watcher.enabled = False
-        mock_repos_and_services['watcher_repo'].get_by_uuid.return_value = (
-            sample_watcher
-        )
+        mock_repos_and_services[
+            'watcher_repo'
+        ].get_by_uuid.return_value = sample_watcher
 
         result = watcher_service.execute_watcher('watcher-123')
 
@@ -199,12 +193,12 @@ class TestWatcherService:
         self, watcher_service, mock_repos_and_services, sample_watcher
     ):
         """Test first snapshot doesn't create alert."""
-        mock_repos_and_services['watcher_repo'].get_by_uuid.return_value = (
-            sample_watcher
-        )
-        mock_repos_and_services['http_fetcher'].fetch.return_value = (
-            '<html>Content</html>'
-        )
+        mock_repos_and_services[
+            'watcher_repo'
+        ].get_by_uuid.return_value = sample_watcher
+        mock_repos_and_services[
+            'http_fetcher'
+        ].fetch.return_value = '<html>Content</html>'
         mock_repos_and_services['snapshot_store'].save_snapshot.return_value = (
             '/path/snapshot.html',
             'hash123',
@@ -218,9 +212,9 @@ class TestWatcherService:
             file_path='/path/snapshot.html',
         )
         mock_repos_and_services['snapshot_repo'].save.return_value = new_snapshot
-        mock_repos_and_services['snapshot_repo'].get_latest_for_source.return_value = (
-            None
-        )
+        mock_repos_and_services[
+            'snapshot_repo'
+        ].get_latest_for_source.return_value = None
 
         result = watcher_service.execute_watcher('watcher-123')
 
@@ -230,12 +224,12 @@ class TestWatcherService:
         self, watcher_service, mock_repos_and_services, sample_watcher
     ):
         """Test identical hash doesn't create alert."""
-        mock_repos_and_services['watcher_repo'].get_by_uuid.return_value = (
-            sample_watcher
-        )
-        mock_repos_and_services['http_fetcher'].fetch.return_value = (
-            '<html>Content</html>'
-        )
+        mock_repos_and_services[
+            'watcher_repo'
+        ].get_by_uuid.return_value = sample_watcher
+        mock_repos_and_services[
+            'http_fetcher'
+        ].fetch.return_value = '<html>Content</html>'
         mock_repos_and_services['snapshot_store'].save_snapshot.return_value = (
             '/path/snapshot.html',
             'same_hash',
@@ -257,9 +251,9 @@ class TestWatcherService:
         )
 
         mock_repos_and_services['snapshot_repo'].save.return_value = new_snapshot
-        mock_repos_and_services['snapshot_repo'].get_latest_for_source.return_value = (
-            old_snapshot
-        )
+        mock_repos_and_services[
+            'snapshot_repo'
+        ].get_latest_for_source.return_value = old_snapshot
 
         result = watcher_service.execute_watcher('watcher-123')
 
@@ -269,12 +263,12 @@ class TestWatcherService:
         self, watcher_service, mock_repos_and_services, sample_watcher
     ):
         """Test different hash with semantic diff creates alert."""
-        mock_repos_and_services['watcher_repo'].get_by_uuid.return_value = (
-            sample_watcher
-        )
-        mock_repos_and_services['http_fetcher'].fetch.return_value = (
-            '<html>New Content</html>'
-        )
+        mock_repos_and_services[
+            'watcher_repo'
+        ].get_by_uuid.return_value = sample_watcher
+        mock_repos_and_services[
+            'http_fetcher'
+        ].fetch.return_value = '<html>New Content</html>'
         mock_repos_and_services['snapshot_store'].save_snapshot.return_value = (
             '/path/new.html',
             'new_hash',
@@ -296,16 +290,14 @@ class TestWatcherService:
         )
 
         mock_repos_and_services['snapshot_repo'].save.return_value = new_snapshot
-        mock_repos_and_services['snapshot_repo'].get_latest_for_source.return_value = (
-            old_snapshot
-        )
+        mock_repos_and_services[
+            'snapshot_repo'
+        ].get_latest_for_source.return_value = old_snapshot
 
         # Mock comparator to return different
         mock_comparator = Mock()
         mock_comparator.is_different.return_value = True
-        mock_repos_and_services['comparator_factory'].get.return_value = (
-            mock_comparator
-        )
+        mock_repos_and_services['comparator_factory'].get.return_value = mock_comparator
 
         mock_repos_and_services['snapshot_store'].load_snapshot.side_effect = [
             '<html>Old</html>',
@@ -317,9 +309,7 @@ class TestWatcherService:
             old_snapshot=old_snapshot,
             new_snapshot=new_snapshot,
         )
-        mock_repos_and_services['alert_service'].create_alert.return_value = (
-            mock_alert
-        )
+        mock_repos_and_services['alert_service'].create_alert.return_value = mock_alert
 
         result = watcher_service.execute_watcher('watcher-123')
 
@@ -334,12 +324,12 @@ class TestWatcherService:
         mock_repos_and_services['watcher_repo'].get_all_enabled.return_value = [
             sample_watcher
         ]
-        mock_repos_and_services['watcher_repo'].get_by_uuid.return_value = (
-            sample_watcher
-        )
-        mock_repos_and_services['http_fetcher'].fetch.return_value = (
-            '<html>Content</html>'
-        )
+        mock_repos_and_services[
+            'watcher_repo'
+        ].get_by_uuid.return_value = sample_watcher
+        mock_repos_and_services[
+            'http_fetcher'
+        ].fetch.return_value = '<html>Content</html>'
         mock_repos_and_services['snapshot_store'].save_snapshot.return_value = (
             '/path/snapshot.html',
             'hash123',
@@ -350,9 +340,9 @@ class TestWatcherService:
             content_hash='hash123',
             file_path='/path/snapshot.html',
         )
-        mock_repos_and_services['snapshot_repo'].get_latest_for_source.return_value = (
-            None
-        )
+        mock_repos_and_services[
+            'snapshot_repo'
+        ].get_latest_for_source.return_value = None
 
         alerts = watcher_service.execute_all_enabled()
 

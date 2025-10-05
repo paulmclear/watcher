@@ -1,7 +1,7 @@
 import logging
 import typing as t
 
-from sqlalchemy import create_engine, MetaData, Table
+from sqlalchemy import MetaData, Table, create_engine
 from sqlalchemy.exc import NoSuchTableError
 
 from .abstract import AbstractQuery

@@ -2,7 +2,6 @@ import json
 
 
 def main(config_file='config.json'):
-
     migrated_config = {}
 
     with open(config_file, 'r') as f:
@@ -13,7 +12,7 @@ def main(config_file='config.json'):
             'title': key.replace('_', ' '),
             'url': url,
             'compare_strategy': 'MARKDOWN',
-            'enabled': True
+            'enabled': True,
         }
 
     migrated_name = config_file.replace('.json', '_migrated.json')

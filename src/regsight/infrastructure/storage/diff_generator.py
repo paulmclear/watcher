@@ -52,9 +52,7 @@ class DiffGenerator:
 
         return str(diff_file)
 
-    def generate_unified_diff(
-        self, old_content: str, new_content: str
-    ) -> str:
+    def generate_unified_diff(self, old_content: str, new_content: str) -> str:
         """
         Generate unified diff (like git diff).
 

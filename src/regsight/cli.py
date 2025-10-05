@@ -175,7 +175,9 @@ def reset_password(username: str):
             typer.echo(f'Error: User "{username}" not found', err=True)
             raise typer.Exit(code=1)
 
-        password = typer.prompt('New password', hide_input=True, confirmation_prompt=True)
+        password = typer.prompt(
+            'New password', hide_input=True, confirmation_prompt=True
+        )
 
         user.password_hash = hash_password(password)
         user_repo.update(user)

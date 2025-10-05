@@ -1,10 +1,10 @@
-import os
-import typing as t
 import datetime as dt
 import hashlib
+import os
+import typing as t
 
-from bs4 import BeautifulSoup
 import requests
+from bs4 import BeautifulSoup
 
 
 def create_get_data_dir(key: str, url: str) -> str:
@@ -38,7 +38,7 @@ def remove_tags(html: str, tags: t.Optional[list[str]] = None) -> str:
 
 
 def chunk_text(text: str, chunk_size: int) -> list:
-    return [text[i:i + chunk_size] for i in range(0, len(text), chunk_size)]
+    return [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)]
 
 
 def get_timestamp() -> int:

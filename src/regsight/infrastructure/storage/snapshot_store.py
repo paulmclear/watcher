@@ -71,9 +71,7 @@ class SnapshotStore:
 
         return path.read_text(encoding='utf-8')
 
-    def delete_old_snapshots(
-        self, watcher_uuid: str, keep_count: int = 100
-    ) -> int:
+    def delete_old_snapshots(self, watcher_uuid: str, keep_count: int = 100) -> int:
         """
         Delete old snapshots, keeping only the most recent.
 

@@ -30,9 +30,7 @@ class TestSnapshotStore:
         content = '<html><body>Test content</body></html>'
         timestamp = datetime(2025, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 
-        file_path, content_hash = store.save_snapshot(
-            watcher_uuid, content, timestamp
-        )
+        file_path, content_hash = store.save_snapshot(watcher_uuid, content, timestamp)
 
         assert file_path is not None
         assert content_hash is not None
@@ -158,9 +156,7 @@ class TestDiffGenerator:
         new_content = '<html><body>New content</body></html>'
         alert_uuid = 'test-alert-123'
 
-        diff_path = diff_gen.generate_html_diff(
-            old_content, new_content, alert_uuid
-        )
+        diff_path = diff_gen.generate_html_diff(old_content, new_content, alert_uuid)
 
         assert diff_path is not None
         assert Path(diff_path).exists()
@@ -172,9 +168,7 @@ class TestDiffGenerator:
         new_content = 'Line 1\nNew line\nLine 3'
         alert_uuid = 'test-alert-456'
 
-        diff_path = diff_gen.generate_html_diff(
-            old_content, new_content, alert_uuid
-        )
+        diff_path = diff_gen.generate_html_diff(old_content, new_content, alert_uuid)
         diff_html = Path(diff_path).read_text()
 
         assert 'Previous Version' in diff_html
@@ -198,9 +192,7 @@ class TestDiffGenerator:
         new_content = '<html>New</html>'
         alert_uuid = 'test-alert-789'
 
-        diff_path = diff_gen.generate_html_diff(
-            old_content, new_content, alert_uuid
-        )
+        diff_path = diff_gen.generate_html_diff(old_content, new_content, alert_uuid)
         loaded_diff = diff_gen.load_diff(diff_path)
 
         assert loaded_diff is not None

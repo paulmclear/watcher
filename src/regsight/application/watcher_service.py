@@ -85,9 +85,7 @@ class WatcherService:
         # 1. Get watcher
         watcher = self.watcher_repo.get_by_uuid(watcher_uuid)
         if not watcher or not watcher.enabled:
-            logger.info(
-                f'Watcher {watcher_uuid} not found or disabled, skipping'
-            )
+            logger.info(f'Watcher {watcher_uuid} not found or disabled, skipping')
             return None
 
         logger.info(f'Executing watcher {watcher_uuid} for {watcher.source.url}')
@@ -96,9 +94,7 @@ class WatcherService:
         try:
             content = self.http_fetcher.fetch(watcher.source.url)
         except Exception as e:
-            logger.error(
-                f'Failed to fetch content for watcher {watcher_uuid}: {e}'
-            )
+            logger.error(f'Failed to fetch content for watcher {watcher_uuid}: {e}')
             raise
 
         # 3. Save snapshot

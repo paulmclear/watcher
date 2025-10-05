@@ -12,9 +12,7 @@ router = APIRouter(prefix='/auth', tags=['auth'])
 
 
 @router.post('/login', response_model=TokenResponse)
-def login(
-    credentials: LoginRequest, response: Response, db: Session = Depends(get_db)
-):
+def login(credentials: LoginRequest, response: Response, db: Session = Depends(get_db)):
     """
     Login endpoint - authenticates user and sets cookie.
 

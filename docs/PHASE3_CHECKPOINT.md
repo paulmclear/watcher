@@ -44,11 +44,12 @@ Phase 3 focused on building the Web Interface layer for RegSight Watcher, implem
    - `get_watcher_service()` - Watcher service factory
    - `get_db()` - Database session management
 
-3. **src/regsight/cli.py** (147 lines)
+3. **src/regsight/cli.py** (198 lines)
    - `create-user` - Create new analyst accounts
    - `list-users` - List all users
    - `activate-user` / `deactivate-user` - User management
    - `reset-password` - Password reset
+   - **Fixed**: Uses `save()` method consistently (was calling non-existent `create()`/`update()` methods)
 
 ### API Schemas (Pydantic)
 4. **src/regsight/web/schemas/auth.py** (30 lines)

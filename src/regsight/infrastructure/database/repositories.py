@@ -175,6 +175,11 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
+    def get_all(self) -> list[User]:
+        """Get all users."""
+        pass
+
+    @abstractmethod
     def save(self, user: User) -> User:
         """Save user (create or update)."""
         pass
@@ -693,6 +698,11 @@ class SQLUserRepository(UserRepository):
         """Get user by email."""
         model = self.session.query(UserModel).filter_by(email=email).first()
         return self._to_domain(model) if model else None
+
+    def get_all(self) -> list[User]:
+        """Get all users."""
+        models = self.session.query(UserModel).order_by(UserModel.username).all()
+        return [self._to_domain(m) for m in models]
 
     def save(self, user: User) -> User:
         """Save user (create or update)."""

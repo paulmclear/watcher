@@ -11,7 +11,9 @@
       "Bash(tree:*)",
       "Bash(poetry show:*)",
       "Bash(test -f /Users/paulmclear/projects/RegSight/watcher/.env.example)",
-      "Bash(poetry run sphinx-build:*)"
+      "Bash(poetry run sphinx-build:*)",
+      "Bash(poetry run python:*)",
+      "Bash(python3:*)"
     ],
     "deny": [],
     "ask": []

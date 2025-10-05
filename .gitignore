@@ -127,6 +127,7 @@ cython_debug/
 
 # POC legacy data (archived)
 /data
+/storage
 config*.json
 .archive/poc_data/
 .archive/regsight_dev.db

@@ -248,15 +248,23 @@ tests/
 - `config.json`: 53 source configurations
 - `data/`: Historical snapshots from POC runs
 
-**POC Migration**:
-- Configuration data (`config.json`) will be migrated to database as seed data
-- Historical snapshots will be copied to new storage structure
-- POC code will be **replaced, not refactored**
+**POC Migration** ✅ **MIGRATION AVAILABLE**:
+- **Automated migration script**: `scripts/migrate_from_poc.py`
+- **Complete guide**: [docs/MIGRATION_GUIDE.md](docs/MIGRATION_GUIDE.md)
+- **Quick start**:
+  ```bash
+  # Validate config
+  poetry run python scripts/migrate_from_poc.py validate
 
-**During Transition**:
-- POC code may be referenced for comparison logic insights
-- Don't extend or improve POC code - build clean implementation
-- Extract reusable concepts (comparison strategies, ignore patterns) but reimplement properly
+  # Preview migration
+  poetry run python scripts/migrate_from_poc.py migrate --dry-run
+
+  # Run migration
+  poetry run python scripts/migrate_from_poc.py migrate
+  ```
+- Configuration data (`config.json`) → Database Source and Watcher records
+- 53 POC watchers migrated successfully
+- POC code archived in `.archive/poc_code/` (replaced, not refactored)
 
 ## Project-Specific Conventions
 

@@ -297,7 +297,7 @@ Following the principles in [CODING_PRACTICE.md](CODING_PRACTICE.md):
                   logger.error(f'Failed to execute watcher {watcher.key}', exc_info=e)
           return alerts
   ```
-- [ ] Integrate with existing `comparitors.py` (refactor if needed)
+- [ ] Integrate with existing `comparators.py` (refactor if needed)
 - [ ] Add error handling and retry logic for network failures
 - [ ] Add logging for each step of the workflow
 
@@ -1605,7 +1605,7 @@ regsight-watcher/
 ├── data/                          ✅ Snapshot storage
 ├── cli_app.py                     ✅ CLI interface
 ├── web_watcher.py                 ✅ Legacy watcher (refactor)
-├── comparitors.py                 ✅ Comparison strategies
+├── comparators.py                 ✅ Comparison strategies
 ├── utils.py                       ✅ Utility functions
 ├── hash_index.py                  ✅ Hash indexing
 ├── config.json                    ✅ Source configuration

@@ -1,7 +1,7 @@
 import datetime as dt
 from difflib import HtmlDiff
 
-from comparitors import STRATEGY_MAP, AbstractComparitor
+from comparators import STRATEGY_MAP, AbstractComparitor
 from hash_index import HashIndex
 from utils import (create_get_data_dir, fetch_page, get_page_hash,
                    get_timestamp, open_read_file, remove_tags, save_page)

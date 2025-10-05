@@ -32,20 +32,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This project follows **Domain-Driven Design (DDD)** principles with strict separation of concerns. The target architecture (see `docs/ROADMAP_PLAN_v3.md`) consists of four layers:
 
 ```
-Web Interface (Flask)
+Web Interface (FastAPI + AlpineJS + TailwindCSS/DaisyUI)
     ↓
 Application Layer (Services: WatcherService, AlertService)
     ↓
-Domain Layer (Entities: Source, Watcher, Alert, Snapshot)
+Domain Layer (Pydantic Models: Source, Watcher, Alert, Snapshot)
     ↓
-Infrastructure Layer (Repositories, Storage, HTTP fetching)
+Infrastructure Layer (Repositories, Storage, HTTP fetching, MySQL)
 ```
 
 **Key Architectural Rules**:
-1. **Domain layer** has zero infrastructure dependencies (no database, no HTTP, no file I/O)
+1. **Domain layer** uses Pydantic models for validation and has zero infrastructure dependencies (no database, no HTTP, no file I/O)
 2. **Services** orchestrate workflows but contain no SQL or HTTP code
 3. **Repositories** abstract all data access
-4. **Dependency injection** throughout for testability
+4. **Dependency injection** throughout for testability (FastAPI dependencies)
+5. **DTOs** use Pydantic schemas for API request/response validation
 
 See [docs/CODING_PRACTICE.md](docs/CODING_PRACTICE.md) for comprehensive architectural guidance.
 
@@ -54,7 +55,7 @@ See [docs/CODING_PRACTICE.md](docs/CODING_PRACTICE.md) for comprehensive archite
 ### Prerequisites
 - Python 3.11+
 - Poetry (dependency management)
-- PostgreSQL (production) or SQLite (development)
+- MySQL 8.0+ (development and production)
 
 ### Installation
 ```bash
@@ -138,10 +139,10 @@ alembic current
 **Web Interface**:
 ```bash
 # Development server
-poetry run flask --app src.regsight.web.app run --debug
+poetry run uvicorn src.regsight.web.app:app --reload --host 0.0.0.0 --port 8000
 
 # Production server (after build)
-poetry run gunicorn -w 4 -b 0.0.0.0:5000 src.regsight.web.app:app
+poetry run uvicorn src.regsight.web.app:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
 **CLI Commands** (POC - will be replaced):
@@ -204,7 +205,7 @@ poetry run python worker.py
 ## Storage Architecture
 
 **Hybrid Storage Strategy**:
-- **Database (PostgreSQL)**: Metadata, relationships, audit trail
+- **Database (MySQL)**: Metadata, relationships, audit trail
   - Sources, Watchers, Alerts, Users
   - Snapshot metadata (timestamp, hash, file_path)
 - **Filesystem**: Large immutable content
@@ -268,9 +269,8 @@ tests/
 
 ### Domain Entity Design
 ```python
-# Domain entities are dataclasses with business logic
-@dataclass
-class Alert:
+# Domain entities are Pydantic models with business logic
+class Alert(BaseModel):
     watcher: Watcher
     old_snapshot: Snapshot
     new_snapshot: Snapshot
@@ -282,6 +282,9 @@ class Alert:
             raise InvalidStateTransitionError()
         self.status = AlertStatus.IN_PROGRESS
         self.assigned_to = assigned_to
+
+    class Config:
+        from_attributes = True  # Enable ORM mode
 ```
 
 ### Service Design
@@ -296,6 +299,15 @@ class WatcherService:
         storage: SnapshotStore
     ):
         # Services coordinate, don't contain business logic
+
+# FastAPI dependency injection example:
+def get_watcher_service(
+    db: Session = Depends(get_db)
+) -> WatcherService:
+    return WatcherService(
+        watcher_repo=SQLWatcherRepository(db),
+        # ...
+    )
 ```
 
 ### Repository Pattern
@@ -354,11 +366,12 @@ class SQLWatcherRepository(WatcherRepository):
 
 ## Security Considerations
 
-- **Authentication**: Flask-Login with bcrypt password hashing
-- **Session management**: Secure session keys (SECRET_KEY in .env)
+- **Authentication**: JWT tokens with python-jose, bcrypt password hashing via passlib
+- **Session management**: HTTP-only secure cookies for web UI
+- **API Security**: OAuth2PasswordBearer for API endpoints
 - **SQL injection**: Prevented by SQLAlchemy ORM (no raw SQL)
 - **XSS**: Jinja2 auto-escaping (explicitly mark safe only trusted HTML diffs)
-- **CSRF**: Flask-WTF CSRF protection on forms
+- **CSRF**: CSRF tokens for state-changing operations
 - **Secrets**: Never commit `.env` or any credentials
 
 ## Performance Considerations
@@ -467,6 +480,29 @@ This script will:
 3. Build in `src/regsight/` - Clean architecture, not POC extensions
 
 **Key principle**: The POC validated the concept. Now we build it right with production-ready architecture.
+
+## Technology Stack
+
+### Backend
+- **FastAPI**: Modern, fast web framework with automatic API documentation
+- **Pydantic**: Data validation and settings management using Python type annotations
+- **SQLAlchemy**: SQL toolkit and ORM
+- **MySQL**: Relational database (8.0+)
+- **Alembic**: Database migration tool
+- **python-jose**: JWT token handling
+- **passlib**: Password hashing (bcrypt)
+
+### Frontend
+- **AlpineJS**: Lightweight JavaScript framework for interactivity
+- **TailwindCSS**: Utility-first CSS framework
+- **DaisyUI**: Component library for TailwindCSS (Corporate theme)
+- **Jinja2**: Template engine for server-side rendering
+
+### Key Benefits
+- **FastAPI**: Auto-generated OpenAPI docs, async support, excellent performance
+- **Pydantic**: Type safety, automatic validation, clear error messages
+- **AlpineJS**: Minimal JavaScript, declarative reactivity in HTML
+- **TailwindCSS + DaisyUI**: Rapid UI development, consistent design system
 
 ---
 

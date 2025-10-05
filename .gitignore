@@ -125,5 +125,13 @@ cython_debug/
 
 .*_cache/
 
+# POC legacy data (archived)
 /data
 config*.json
+.archive/poc_data/
+.archive/regsight_dev.db
+
+# Development databases
+*.db
+*.sqlite
+*.sqlite3

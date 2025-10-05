@@ -48,7 +48,8 @@ This roadmap **builds the optimal architecture from scratch**, incorporating les
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                   WEB INTERFACE (Primary)                │
-│         Flask routes → Templates → REST API              │
+│    FastAPI routes → Jinja2 Templates → REST API         │
+│    Frontend: AlpineJS + TailwindCSS + DaisyUI           │
 └────────────────────┬────────────────────────────────────┘
                      │
 ┌────────────────────▼────────────────────────────────────┐
@@ -62,6 +63,7 @@ This roadmap **builds the optimal architecture from scratch**, incorporating les
 ┌────────────────────▼────────────────────────────────────┐
 │                 DOMAIN LAYER (Entities)                  │
 │   Source, Watcher, Alert, Snapshot, User                │
+│   • Pydantic models for validation                       │
 │   • Pure business logic                                  │
 │   • Domain rules and validation                          │
 │   • No infrastructure dependencies                       │
@@ -70,7 +72,7 @@ This roadmap **builds the optimal architecture from scratch**, incorporating les
 ┌────────────────────▼────────────────────────────────────┐
 │          INFRASTRUCTURE LAYER (Persistence)              │
 │   Repositories (SQLAlchemy) + Storage (Filesystem)       │
-│   • Database operations                                  │
+│   • MySQL database operations                            │
 │   • File I/O for snapshots                               │
 │   • External service integrations                        │
 └─────────────────────────────────────────────────────────┘
@@ -79,7 +81,7 @@ This roadmap **builds the optimal architecture from scratch**, incorporating les
 ### Key Architectural Decisions
 
 **1. Database as Source of Truth**
-- PostgreSQL from day one (development and production)
+- MySQL from day one (development and production)
 - All configuration in database (no config.json in production)
 - Proper migrations with Alembic
 - Full audit trail for compliance
@@ -101,10 +103,16 @@ This roadmap **builds the optimal architecture from scratch**, incorporating les
 # Not this (POC approach):
 watcher = WebWatcher(key, url, strategy)
 
-# This (proper DDD):
+# This (proper DDD with Pydantic):
 source = Source(title="UK MLR Reg.1", url="https://...")
 watcher = Watcher(source=source, strategy=ComparisonStrategy.MARKDOWN)
 alert = Alert(watcher=watcher, old_snapshot=snap1, new_snapshot=snap2)
+
+# DTOs for API (Pydantic schemas):
+class AlertResponse(BaseModel):
+    uuid: str
+    status: AlertStatus
+    created_at: datetime
 ```
 
 **5. Testability from Start**
@@ -165,12 +173,19 @@ This builds the **foundation right** so everything else is easier.
   │   │       ├── __init__.py
   │   │       ├── app.py
   │   │       ├── auth.py
+  │   │       ├── dependencies.py  # FastAPI dependencies
   │   │       ├── routes/
   │   │       │   ├── alerts.py
   │   │       │   ├── watchers.py
   │   │       │   └── dashboard.py
-  │   │       ├── templates/
+  │   │       ├── schemas/         # Pydantic DTOs
+  │   │       │   ├── alert.py
+  │   │       │   ├── watcher.py
+  │   │       │   └── source.py
+  │   │       ├── templates/       # Jinja2 templates
   │   │       └── static/
+  │   │           ├── css/         # TailwindCSS
+  │   │           └── js/          # AlpineJS components
   │   └── cli.py                   # CLI entry point
   ├── tests/
   │   ├── unit/
@@ -193,17 +208,20 @@ This builds the **foundation right** so everything else is easier.
   python = "^3.11"
 
   # Web framework
-  flask = "^3.1.0"
-  gunicorn = "^22.0"
+  fastapi = "^0.115"
+  uvicorn = {extras = ["standard"], version = "^0.32"}
+  jinja2 = "^3.1"
+  python-multipart = "^0.0.9"
 
   # Database
   sqlalchemy = "^2.0"
   alembic = "^1.13"
-  psycopg2-binary = "^2.9"
+  pymysql = "^1.1"
+  cryptography = "^43.0"  # For MySQL connection
 
   # Authentication & security
-  flask-login = "^0.6"
-  flask-bcrypt = "^1.0"
+  python-jose = {extras = ["cryptography"], version = "^3.3"}
+  passlib = {extras = ["bcrypt"], version = "^1.7"}
   python-dotenv = "^1.0"
 
   # Web scraping
@@ -214,7 +232,7 @@ This builds the **foundation right** so everything else is easier.
   # Task scheduling
   apscheduler = "^3.10"
 
-  # Utilities
+  # Validation & DTOs
   pydantic = "^2.0"
   pydantic-settings = "^2.0"
 
@@ -244,7 +262,7 @@ This builds the **foundation right** so everything else is easier.
 
   class Settings(BaseSettings):
       # Database
-      database_url: str = "postgresql://regsight:password@localhost/regsight_watcher"
+      database_url: str = "mysql+pymysql://regsight:password@localhost/regsight_watcher"
 
       # Storage
       storage_path: str = "./storage/snapshots"
@@ -277,7 +295,7 @@ This builds the **foundation right** so everything else is easier.
 - [ ] Create `.env.example`:
   ```bash
   # Database
-  DATABASE_URL=postgresql://regsight:password@localhost/regsight_watcher
+  DATABASE_URL=mysql+pymysql://regsight:password@localhost/regsight_watcher
 
   # Security
   SECRET_KEY=generate-a-secret-key-here
@@ -308,65 +326,71 @@ This builds the **foundation right** so everything else is easier.
 **Tasks:**
 - [ ] Create domain entities in `src/regsight/domain/entities.py`:
   ```python
-  from dataclasses import dataclass, field
   from datetime import datetime, timezone
   from typing import Optional
   from uuid import uuid4
+  from pydantic import BaseModel, Field, field_validator
 
   from .value_objects import ComparisonStrategy, AlertStatus
 
 
-  @dataclass
-  class Source:
+  class Source(BaseModel):
       """A regulatory document or webpage to monitor"""
       title: str
       url: str
       description: Optional[str] = None
       id: Optional[int] = None
-      uuid: str = field(default_factory=lambda: str(uuid4()))
-      created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+      uuid: str = Field(default_factory=lambda: str(uuid4()))
+      created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-      def __post_init__(self):
-          if not self.url.startswith(('http://', 'https://')):
-              raise ValueError(f"Invalid URL: {self.url}")
+      @field_validator('url')
+      @classmethod
+      def validate_url(cls, v: str) -> str:
+          if not v.startswith(('http://', 'https://')):
+              raise ValueError(f"Invalid URL: {v}")
+          return v
+
+      class Config:
+          from_attributes = True
 
 
-  @dataclass
-  class Watcher:
+  class Watcher(BaseModel):
       """Configuration for monitoring a source"""
       source: Source
       comparison_strategy: ComparisonStrategy
       enabled: bool = True
-      ignore_patterns: list[str] = field(default_factory=list)
+      ignore_patterns: list[str] = Field(default_factory=list)
       id: Optional[int] = None
-      uuid: str = field(default_factory=lambda: str(uuid4()))
-      created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+      uuid: str = Field(default_factory=lambda: str(uuid4()))
+      created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
       @property
       def storage_key(self) -> str:
           """Generate consistent storage key for this watcher"""
-          # Use UUID for collision-free paths
           return f"watcher_{self.uuid}"
 
+      class Config:
+          from_attributes = True
 
-  @dataclass
-  class Snapshot:
+
+  class Snapshot(BaseModel):
       """A point-in-time capture of a source"""
       source: Source
       timestamp: datetime
       content_hash: str
       file_path: str
       id: Optional[int] = None
-      uuid: str = field(default_factory=lambda: str(uuid4()))
+      uuid: str = Field(default_factory=lambda: str(uuid4()))
 
-      @property
       def is_different_from(self, other: 'Snapshot') -> bool:
           """Compare content hashes"""
           return self.content_hash != other.content_hash
 
+      class Config:
+          from_attributes = True
 
-  @dataclass
-  class Alert:
+
+  class Alert(BaseModel):
       """An alert for detected changes"""
       watcher: Watcher
       old_snapshot: Snapshot
@@ -375,9 +399,9 @@ This builds the **foundation right** so everything else is easier.
       assigned_to: Optional[str] = None
       notes: Optional[str] = None
       id: Optional[int] = None
-      uuid: str = field(default_factory=lambda: str(uuid4()))
-      created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-      modified_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+      uuid: str = Field(default_factory=lambda: str(uuid4()))
+      created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+      modified_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
       def mark_in_progress(self, assigned_to: Optional[str] = None):
           """Transition to in-progress state"""
@@ -394,17 +418,22 @@ This builds the **foundation right** so everything else is easier.
               self.notes = notes
           self.modified_at = datetime.now(timezone.utc)
 
+      class Config:
+          from_attributes = True
 
-  @dataclass
-  class User:
+
+  class User(BaseModel):
       """System user (analyst)"""
       username: str
       email: str
       password_hash: str
       is_active: bool = True
       id: Optional[int] = None
-      uuid: str = field(default_factory=lambda: str(uuid4()))
-      created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+      uuid: str = Field(default_factory=lambda: str(uuid4()))
+      created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+      class Config:
+          from_attributes = True
   ```
 
 - [ ] Create value objects in `src/regsight/domain/value_objects.py`:
@@ -952,20 +981,23 @@ class SQLWatcherRepository(WatcherRepository):
 #### 3A: Authentication (Days 1-2)
 
 **Tasks:**
-- [ ] Implement Flask-Login integration
+- [ ] Implement JWT-based authentication with FastAPI
 - [ ] Create login/logout routes
 - [ ] User management (create/edit via CLI or seed script)
-- [ ] Protect all routes with `@login_required`
+- [ ] Protect routes with OAuth2PasswordBearer dependency
+- [ ] Session management for web UI (cookies)
 
 ---
 
 #### 3B: Alert Management UI (Days 3-5)
 
 **Tasks:**
-- [ ] Alert list view with filtering (status, date, watcher)
+- [ ] Alert list view with filtering (status, date, watcher) using AlpineJS
 - [ ] Alert detail view with embedded diff
-- [ ] Status update actions (mark in progress, close)
+- [ ] Status update actions (mark in progress, close) with Alpine.js interactivity
 - [ ] Notes/comments on alerts
+- [ ] Style with TailwindCSS + DaisyUI (Corporate theme)
+- [ ] Responsive design for desktop/tablet
 
 **This is the v1.0 Phase 4.1 content, but built on clean architecture**
 

@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+
+{% block title %}Watchers - RegSight{% endblock %}
+
+{% block content %}
+<div x-data="watchersList()" x-init="loadWatchers()" class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Watchers</h1>
+        <a href="/ui/watchers/new" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Create Watcher
+        </a>
+    </div>
+
+    <!-- Filters and Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <!-- Stats Cards -->
+        <div class="stats shadow">
+            <div class="stat">
+                <div class="stat-title">Total Watchers</div>
+                <div class="stat-value text-primary" x-text="allWatchers.length">0</div>
+            </div>
+        </div>
+
+        <div class="stats shadow">
+            <div class="stat">
+                <div class="stat-title">Enabled</div>
+                <div class="stat-value text-success" x-text="stats.enabled">0</div>
+            </div>
+        </div>
+
+        <div class="stats shadow">
+            <div class="stat">
+                <div class="stat-title">Disabled</div>
+                <div class="stat-value text-error" x-text="stats.disabled">0</div>
+            </div>
+        </div>
+
+        <div class="stats shadow">
+            <div class="stat">
+                <div class="stat-title">Strategies</div>
+                <div class="stat-value text-sm" x-text="stats.strategies">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="card bg-base-200 shadow-md mb-6">
+        <div class="card-body">
+            <div class="flex flex-wrap gap-4 items-end">
+                <!-- Search -->
+                <div class="form-control flex-1">
+                    <label class="label">
+                        <span class="label-text">Search</span>
+                    </label>
+                    <input
+                        type="text"
+                        placeholder="Search by title or URL..."
+                        class="input input-bordered w-full"
+                        x-model="searchQuery"
+                        @input="filterWatchers()"
+                    />
+                </div>
+
+                <!-- Status Filter -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Status</span>
+                    </label>
+                    <select
+                        class="select select-bordered"
+                        x-model="statusFilter"
+                        @change="filterWatchers()"
+                    >
+                        <option value="">All</option>
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+
+                <!-- Strategy Filter -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Strategy</span>
+                    </label>
+                    <select
+                        class="select select-bordered"
+                        x-model="strategyFilter"
+                        @change="filterWatchers()"
+                    >
+                        <option value="">All</option>
+                        <option value="html">HTML</option>
+                        <option value="markdown">Markdown</option>
+                        <option value="text">Text</option>
+                    </select>
+                </div>
+
+                <!-- Refresh Button -->
+                <div class="form-control">
+                    <button class="btn btn-outline" @click="loadWatchers()">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div x-show="loading" class="flex justify-center py-8">
+        <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Watchers Table -->
+    <div x-show="!loading && filteredWatchers.length > 0" class="overflow-x-auto">
+        <table class="table table-zebra w-full">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Strategy</th>
+                    <th>Status</th>
+                    <th>URL</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="watcher in filteredWatchers" :key="watcher.uuid">
+                    <tr>
+                        <td>
+                            <a :href="'/ui/watchers/' + watcher.uuid" class="link link-primary font-semibold" x-text="watcher.source.title"></a>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                :class="{
+                                    'badge-info': watcher.comparison_strategy === 'html',
+                                    'badge-primary': watcher.comparison_strategy === 'markdown',
+                                    'badge-secondary': watcher.comparison_strategy === 'text'
+                                }"
+                                x-text="watcher.comparison_strategy.toUpperCase()">
+                            </span>
+                        </td>
+                        <td>
+                            <div class="form-control">
+                                <label class="cursor-pointer label">
+                                    <input
+                                        type="checkbox"
+                                        class="toggle toggle-success"
+                                        :checked="watcher.enabled"
+                                        @change="toggleEnabled(watcher)"
+                                    />
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <a :href="watcher.source.url" target="_blank" class="link link-hover text-sm" x-text="truncateUrl(watcher.source.url)"></a>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <a :href="'/ui/watchers/' + watcher.uuid" class="btn btn-sm btn-ghost">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </a>
+                                <a :href="'/ui/watchers/' + watcher.uuid + '/edit'" class="btn btn-sm btn-ghost">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </a>
+                                <button
+                                    class="btn btn-sm btn-success"
+                                    @click="executeWatcher(watcher)"
+                                    :disabled="executing[watcher.uuid]"
+                                >
+                                    <span x-show="!executing[watcher.uuid]">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </span>
+                                    <span x-show="executing[watcher.uuid]" class="loading loading-spinner loading-xs"></span>
+                                </button>
+                                <button
+                                    class="btn btn-sm btn-error"
+                                    @click="confirmDelete(watcher)"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty State -->
+    <div x-show="!loading && filteredWatchers.length === 0" class="text-center py-12">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto text-base-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="text-xl font-semibold mb-2">No watchers found</h3>
+        <p class="text-base-content/60 mb-4">Get started by creating your first watcher</p>
+        <a href="/ui/watchers/new" class="btn btn-primary">Create Watcher</a>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <dialog id="delete_modal" class="modal" :class="{'modal-open': showDeleteModal}">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Delete Watcher?</h3>
+            <p class="py-4">
+                Are you sure you want to delete the watcher for
+                <strong x-text="watcherToDelete?.source.title"></strong>?
+                This action cannot be undone.
+            </p>
+            <div class="modal-action">
+                <button class="btn" @click="showDeleteModal = false">Cancel</button>
+                <button class="btn btn-error" @click="deleteWatcher()">Delete</button>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop" @click="showDeleteModal = false">
+            <button>close</button>
+        </form>
+    </dialog>
+</div>
+
+<script>
+function watchersList() {
+    return {
+        allWatchers: [],
+        filteredWatchers: [],
+        loading: false,
+        searchQuery: '',
+        statusFilter: '',
+        strategyFilter: '',
+        executing: {},
+        showDeleteModal: false,
+        watcherToDelete: null,
+
+        get stats() {
+            const enabled = this.allWatchers.filter(w => w.enabled).length;
+            const strategies = new Set(this.allWatchers.map(w => w.comparison_strategy.toUpperCase()));
+            return {
+                enabled: enabled,
+                disabled: this.allWatchers.length - enabled,
+                strategies: Array.from(strategies).join(', ') || '-'
+            };
+        },
+
+        async loadWatchers() {
+            this.loading = true;
+            try {
+                const response = await fetch('/watchers');
+                const data = await response.json();
+                this.allWatchers = data.watchers || [];
+                this.filterWatchers();
+            } catch (error) {
+                this.showToast('Failed to load watchers', 'error');
+                console.error('Error loading watchers:', error);
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        filterWatchers() {
+            let filtered = this.allWatchers;
+
+            // Search filter
+            if (this.searchQuery) {
+                const query = this.searchQuery.toLowerCase();
+                filtered = filtered.filter(w =>
+                    w.source.title.toLowerCase().includes(query) ||
+                    w.source.url.toLowerCase().includes(query)
+                );
+            }
+
+            // Status filter
+            if (this.statusFilter === 'enabled') {
+                filtered = filtered.filter(w => w.enabled);
+            } else if (this.statusFilter === 'disabled') {
+                filtered = filtered.filter(w => !w.enabled);
+            }
+
+            // Strategy filter
+            if (this.strategyFilter) {
+                filtered = filtered.filter(w => w.comparison_strategy === this.strategyFilter);
+            }
+
+            this.filteredWatchers = filtered;
+        },
+
+        async toggleEnabled(watcher) {
+            try {
+                const response = await fetch(`/watchers/${watcher.uuid}`, {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        enabled: !watcher.enabled
+                    })
+                });
+
+                if (response.ok) {
+                    watcher.enabled = !watcher.enabled;
+                    this.showToast(`Watcher ${watcher.enabled ? 'enabled' : 'disabled'}`, 'success');
+                } else {
+                    this.showToast('Failed to update watcher', 'error');
+                }
+            } catch (error) {
+                this.showToast('Error updating watcher', 'error');
+                console.error('Error:', error);
+            }
+        },
+
+        async executeWatcher(watcher) {
+            this.executing[watcher.uuid] = true;
+            try {
+                const response = await fetch(`/watchers/${watcher.uuid}/execute`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.alert_created) {
+                        this.showToast('Alert created - changes detected!', 'warning');
+                    } else {
+                        this.showToast('No changes detected', 'success');
+                    }
+                } else {
+                    this.showToast(data.detail || 'Failed to execute watcher', 'error');
+                }
+            } catch (error) {
+                this.showToast('Error executing watcher', 'error');
+                console.error('Error:', error);
+            } finally {
+                this.executing[watcher.uuid] = false;
+            }
+        },
+
+        confirmDelete(watcher) {
+            this.watcherToDelete = watcher;
+            this.showDeleteModal = true;
+        },
+
+        async deleteWatcher() {
+            if (!this.watcherToDelete) return;
+
+            try {
+                const response = await fetch(`/watchers/${this.watcherToDelete.uuid}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    this.allWatchers = this.allWatchers.filter(w => w.uuid !== this.watcherToDelete.uuid);
+                    this.filterWatchers();
+                    this.showToast('Watcher deleted', 'success');
+                } else {
+                    this.showToast('Failed to delete watcher', 'error');
+                }
+            } catch (error) {
+                this.showToast('Error deleting watcher', 'error');
+                console.error('Error:', error);
+            } finally {
+                this.showDeleteModal = false;
+                this.watcherToDelete = null;
+            }
+        },
+
+        truncateUrl(url) {
+            return url.length > 60 ? url.substring(0, 60) + '...' : url;
+        },
+
+        showToast(message, type) {
+            window.dispatchEvent(new CustomEvent('show-toast', {
+                detail: { message, type }
+            }));
+        }
+    };
+}
+</script>
+{% endblock %}

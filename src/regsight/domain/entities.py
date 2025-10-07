@@ -41,6 +41,8 @@ class Watcher(BaseModel):
     id: Optional[int] = None
     uuid: str = Field(default_factory=lambda: str(uuid4()))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    modified_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_check: Optional[datetime] = None
 
     @property
     def storage_key(self) -> str:

@@ -316,6 +316,8 @@ class SQLWatcherRepository(WatcherRepository):
             model.comparison_strategy = watcher.comparison_strategy
             model.enabled = watcher.enabled
             model.ignore_patterns = json.dumps(watcher.ignore_patterns)
+            model.modified_at = datetime.now(timezone.utc)
+            model.last_check = watcher.last_check
         else:
             # Create new
             model = self._to_model(watcher)
@@ -355,6 +357,8 @@ class SQLWatcherRepository(WatcherRepository):
             enabled=model.enabled,
             ignore_patterns=ignore_patterns,
             created_at=model.created_at,
+            modified_at=model.modified_at or model.created_at,  # Fallback to created_at
+            last_check=model.last_check,
         )
 
     def _to_model(self, watcher: Watcher) -> WatcherModel:
@@ -369,6 +373,8 @@ class SQLWatcherRepository(WatcherRepository):
             enabled=watcher.enabled,
             ignore_patterns=json.dumps(watcher.ignore_patterns),
             created_at=watcher.created_at,
+            modified_at=watcher.modified_at,
+            last_check=watcher.last_check,
         )
 
 

@@ -1053,7 +1053,6 @@ class SQLWatcherRepository(WatcherRepository):
 - 80%+ coverage
 
 #### 5B: Production Setup (Week 6)
-- Docker deployment
 - Logging and monitoring
 - Backup strategy
 - Documentation

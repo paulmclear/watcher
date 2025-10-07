@@ -220,3 +220,46 @@ def execute_watcher(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f'Failed to execute watcher: {str(e)}',
         )
+
+
+@router.get('/{watcher_uuid}/snapshots')
+def get_watcher_snapshots(
+    watcher_uuid: str,
+    limit: int = 10,
+    watcher_service: WatcherService = Depends(get_watcher_service),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get recent snapshots for a watcher.
+
+    Args:
+        watcher_uuid: UUID of watcher
+        limit: Maximum number of snapshots to return (default 10)
+        watcher_service: Injected watcher service
+        current_user: Authenticated user
+
+    Returns:
+        List of recent snapshots
+    """
+    watcher = watcher_service.watcher_repo.get_by_uuid(watcher_uuid)
+    if not watcher:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Watcher not found')
+
+    # Get recent snapshots for this watcher's source
+    snapshots = watcher_service.snapshot_repo.get_all_for_source(watcher.source.id)
+
+    # Sort by timestamp descending and limit
+    snapshots.sort(key=lambda s: s.timestamp, reverse=True)
+    snapshots = snapshots[:limit]
+
+    return {
+        'snapshots': [
+            {
+                'uuid': s.uuid,
+                'timestamp': s.timestamp.isoformat(),
+                'content_hash': s.content_hash,
+                'file_path': s.file_path,
+            }
+            for s in snapshots
+        ]
+    }

@@ -13,7 +13,10 @@
       "Bash(test -f /Users/paulmclear/projects/RegSight/watcher/.env.example)",
       "Bash(poetry run sphinx-build:*)",
       "Bash(poetry run python:*)",
-      "Bash(python3:*)"
+      "Bash(python3:*)",
+      "Bash(pkill:*)",
+      "Bash(lsof:*)",
+      "Bash(xargs kill:*)"
     ],
     "deny": [],
     "ask": []

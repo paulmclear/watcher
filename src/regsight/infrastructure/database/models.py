@@ -53,6 +53,10 @@ class WatcherModel(Base):
     created_at = Column(
         DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
+    modified_at = Column(
+        DateTime, nullable=True, default=lambda: datetime.now(timezone.utc)
+    )
+    last_check = Column(DateTime, nullable=True)
 
     # Relationships
     source = relationship('SourceModel', back_populates='watchers')

@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}{% if watcher %}Edit{% else %}Create{% endif %} Watcher - RegSight{% endblock %}
+
+{% block content %}
+<div x-data="watcherForm()" x-init="init()" class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Breadcrumb -->
+    <div class="text-sm breadcrumbs mb-4">
+        <ul>
+            <li><a href="/ui/watchers">Watchers</a></li>
+            {% if watcher %}
+            <li><a href="/ui/watchers/{{ watcher.uuid }}">{{ watcher.source.title }}</a></li>
+            <li>Edit</li>
+            {% else %}
+            <li>Create New</li>
+            {% endif %}
+        </ul>
+    </div>
+
+    <!-- Header -->
+    <h1 class="text-3xl font-bold mb-6">
+        {% if watcher %}Edit Watcher{% else %}Create New Watcher{% endif %}
+    </h1>
+
+    <!-- Form -->
+    <form @submit.prevent="submitForm()" class="space-y-6">
+        <!-- Source Information -->
+        <div class="card bg-base-200 shadow-md">
+            <div class="card-body">
+                <h2 class="card-title mb-4">Source Information</h2>
+
+                <!-- Title -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Title <span class="text-error">*</span></span>
+                    </label>
+                    <input
+                        type="text"
+                        x-model="form.title"
+                        class="input input-bordered"
+                        :class="{'input-error': errors.title}"
+                        placeholder="e.g., UK MLR Regulation 1"
+                        required
+                    />
+                    <label class="label" x-show="errors.title">
+                        <span class="label-text-alt text-error" x-text="errors.title"></span>
+                    </label>
+                </div>
+
+                <!-- URL -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">URL <span class="text-error">*</span></span>
+                    </label>
+                    <input
+                        type="url"
+                        x-model="form.url"
+                        class="input input-bordered"
+                        :class="{'input-error': errors.url}"
+                        placeholder="https://example.com/regulation.html"
+                        required
+                        {% if watcher %}disabled{% endif %}
+                    />
+                    <label class="label">
+                        <span class="label-text-alt">
+                            {% if watcher %}
+                            URL cannot be changed after creation
+                            {% else %}
+                            The webpage to monitor for changes
+                            {% endif %}
+                        </span>
+                    </label>
+                    <label class="label" x-show="errors.url">
+                        <span class="label-text-alt text-error" x-text="errors.url"></span>
+                    </label>
+                </div>
+
+                <!-- Description -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Description</span>
+                    </label>
+                    <textarea
+                        x-model="form.description"
+                        class="textarea textarea-bordered"
+                        rows="3"
+                        placeholder="Optional description of what this source contains..."
+                    ></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watcher Configuration -->
+        <div class="card bg-base-200 shadow-md">
+            <div class="card-body">
+                <h2 class="card-title mb-4">Watcher Configuration</h2>
+
+                <!-- Comparison Strategy -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Comparison Strategy <span class="text-error">*</span></span>
+                    </label>
+                    <select
+                        x-model="form.comparison_strategy"
+                        class="select select-bordered"
+                        required
+                    >
+                        <option value="html">HTML - Compare DOM structure</option>
+                        <option value="markdown">Markdown - Semantic content comparison (recommended)</option>
+                        <option value="text">Text - Plain text comparison</option>
+                    </select>
+                    <label class="label">
+                        <span class="label-text-alt" x-text="strategyDescription"></span>
+                    </label>
+                </div>
+
+                <!-- Enabled -->
+                <div class="form-control">
+                    <label class="cursor-pointer label justify-start gap-4">
+                        <input
+                            type="checkbox"
+                            x-model="form.enabled"
+                            class="toggle toggle-success"
+                        />
+                        <div>
+                            <span class="label-text font-semibold">Enable Watcher</span>
+                            <p class="label-text-alt">Only enabled watchers will be executed by the scheduler</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Ignore Patterns -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Ignore Patterns</span>
+                        <span class="label-text-alt">Optional regex patterns to ignore</span>
+                    </label>
+                    <div class="space-y-2">
+                        <template x-for="(pattern, index) in form.ignore_patterns" :key="index">
+                            <div class="flex gap-2">
+                                <input
+                                    type="text"
+                                    x-model="form.ignore_patterns[index]"
+                                    class="input input-bordered flex-1 font-mono text-sm"
+                                    placeholder="e.g., \d{4}-\d{2}-\d{2} (for dates)"
+                                />
+                                <button
+                                    type="button"
+                                    class="btn btn-square btn-error btn-outline"
+                                    @click="removePattern(index)"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </template>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline"
+                            @click="addPattern()"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add Pattern
+                        </button>
+                    </div>
+                    <label class="label">
+                        <span class="label-text-alt">Use regex patterns to ignore dynamic content like timestamps or session IDs</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end gap-4">
+            <a href="{% if watcher %}/ui/watchers/{{ watcher.uuid }}{% else %}/ui/watchers{% endif %}" class="btn btn-outline">
+                Cancel
+            </a>
+            <button
+                type="submit"
+                class="btn btn-primary"
+                :disabled="submitting"
+            >
+                <span x-show="!submitting">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    {% if watcher %}Update Watcher{% else %}Create Watcher{% endif %}
+                </span>
+                <span x-show="submitting" class="loading loading-spinner loading-sm"></span>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function watcherForm() {
+    return {
+        form: {
+            title: '{{ watcher.source.title if watcher else "" }}',
+            url: '{{ watcher.source.url if watcher else "" }}',
+            description: '{{ watcher.source.description if watcher else "" }}',
+            comparison_strategy: '{{ watcher.comparison_strategy.value if watcher else "markdown" }}',
+            enabled: {{ 'true' if watcher and watcher.enabled else 'true' }},
+            ignore_patterns: {{ watcher.ignore_patterns|tojson if watcher and watcher.ignore_patterns else '[]' }}
+        },
+        errors: {},
+        submitting: false,
+
+        get strategyDescription() {
+            const descriptions = {
+                'html': 'Strips scripts and styles, compares DOM structure. Best for highly structured pages.',
+                'markdown': 'Converts to markdown, normalizes formatting. Best for most regulatory documents.',
+                'text': 'Plain text extraction with whitespace normalization. Best for simple text content.'
+            };
+            return descriptions[this.form.comparison_strategy] || '';
+        },
+
+        init() {
+            // Ensure ignore_patterns is always an array
+            if (!Array.isArray(this.form.ignore_patterns)) {
+                this.form.ignore_patterns = [];
+            }
+        },
+
+        addPattern() {
+            this.form.ignore_patterns.push('');
+        },
+
+        removePattern(index) {
+            this.form.ignore_patterns.splice(index, 1);
+        },
+
+        validateForm() {
+            this.errors = {};
+
+            if (!this.form.title.trim()) {
+                this.errors.title = 'Title is required';
+            }
+
+            if (!this.form.url.trim()) {
+                this.errors.url = 'URL is required';
+            } else {
+                try {
+                    new URL(this.form.url);
+                } catch (e) {
+                    this.errors.url = 'Invalid URL format';
+                }
+            }
+
+            return Object.keys(this.errors).length === 0;
+        },
+
+        async submitForm() {
+            if (!this.validateForm()) {
+                return;
+            }
+
+            this.submitting = true;
+
+            try {
+                // Filter out empty ignore patterns
+                const cleanedPatterns = this.form.ignore_patterns.filter(p => p.trim() !== '');
+
+                const payload = {
+                    source: {
+                        title: this.form.title,
+                        url: this.form.url,
+                        description: this.form.description || null
+                    },
+                    comparison_strategy: this.form.comparison_strategy,
+                    enabled: this.form.enabled,
+                    ignore_patterns: cleanedPatterns
+                };
+
+                let response;
+                {% if watcher %}
+                // Update existing watcher
+                response = await fetch('/watchers/{{ watcher.uuid }}', {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        comparison_strategy: this.form.comparison_strategy,
+                        enabled: this.form.enabled,
+                        ignore_patterns: cleanedPatterns
+                    })
+                });
+                {% else %}
+                // Create new watcher
+                response = await fetch('/watchers', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                {% endif %}
+
+                if (response.ok) {
+                    const data = await response.json();
+                    this.showToast('{% if watcher %}Watcher updated{% else %}Watcher created{% endif %} successfully', 'success');
+                    // Redirect to watcher detail page
+                    setTimeout(() => {
+                        window.location.href = `/ui/watchers/${data.uuid}`;
+                    }, 500);
+                } else {
+                    const error = await response.json();
+                    this.showToast(error.detail || 'Failed to save watcher', 'error');
+                }
+            } catch (error) {
+                this.showToast('Error saving watcher', 'error');
+                console.error('Error:', error);
+            } finally {
+                this.submitting = false;
+            }
+        },
+
+        showToast(message, type) {
+            window.dispatchEvent(new CustomEvent('show-toast', {
+                detail: { message, type }
+            }));
+        }
+    };
+}
+</script>
+{% endblock %}

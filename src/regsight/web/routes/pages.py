@@ -1,11 +1,13 @@
 """HTML page routes for web UI."""
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
 
 from regsight.domain.entities import User
-from regsight.web.dependencies import get_current_user
+from regsight.infrastructure.database.repositories import SQLWatcherRepository
+from regsight.web.dependencies import get_current_user, get_db
 
 router = APIRouter(tags=['pages'])
 
@@ -99,5 +101,124 @@ def alert_detail_page(
             'request': request,
             'current_user': current_user,
             'alert_uuid': alert_uuid,
+        },
+    )
+
+
+@router.get('/ui/watchers', response_class=HTMLResponse)
+def watchers_page(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Render watchers list page.
+
+    Args:
+        request: FastAPI request object
+        current_user: Authenticated user
+
+    Returns:
+        Watchers list page HTML
+    """
+    return templates.TemplateResponse(
+        'watchers_list.html',
+        {
+            'request': request,
+            'current_user': current_user,
+        },
+    )
+
+
+@router.get('/ui/watchers/new', response_class=HTMLResponse)
+def watcher_create_page(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Render watcher creation form.
+
+    Args:
+        request: FastAPI request object
+        current_user: Authenticated user
+
+    Returns:
+        Watcher creation form HTML
+    """
+    return templates.TemplateResponse(
+        'watcher_form.html',
+        {
+            'request': request,
+            'current_user': current_user,
+            'watcher': None,
+        },
+    )
+
+
+@router.get('/ui/watchers/{watcher_uuid}', response_class=HTMLResponse)
+def watcher_detail_page(
+    watcher_uuid: str,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Render watcher detail page.
+
+    Args:
+        watcher_uuid: Watcher UUID
+        request: FastAPI request object
+        current_user: Authenticated user
+        db: Database session
+
+    Returns:
+        Watcher detail page HTML
+    """
+    watcher_repo = SQLWatcherRepository(db)
+    watcher = watcher_repo.get_by_uuid(watcher_uuid)
+
+    if not watcher:
+        raise HTTPException(status_code=404, detail='Watcher not found')
+
+    return templates.TemplateResponse(
+        'watcher_detail.html',
+        {
+            'request': request,
+            'current_user': current_user,
+            'watcher': watcher,
+        },
+    )
+
+
+@router.get('/ui/watchers/{watcher_uuid}/edit', response_class=HTMLResponse)
+def watcher_edit_page(
+    watcher_uuid: str,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Render watcher edit form.
+
+    Args:
+        watcher_uuid: Watcher UUID
+        request: FastAPI request object
+        current_user: Authenticated user
+        db: Database session
+
+    Returns:
+        Watcher edit form HTML
+    """
+    watcher_repo = SQLWatcherRepository(db)
+    watcher = watcher_repo.get_by_uuid(watcher_uuid)
+
+    if not watcher:
+        raise HTTPException(status_code=404, detail='Watcher not found')
+
+    return templates.TemplateResponse(
+        'watcher_form.html',
+        {
+            'request': request,
+            'current_user': current_user,
+            'watcher': watcher,
         },
     )

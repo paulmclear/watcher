@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from regsight.domain.entities import Source, User, Watcher
 from regsight.domain.value_objects import AlertStatus, ComparisonStrategy
@@ -13,22 +14,35 @@ from regsight.web.app import app
 from regsight.web.auth import hash_password
 from regsight.web.dependencies import get_db
 
-# Test database
+# Test database - use StaticPool to maintain in-memory DB across connections
 TEST_DATABASE_URL = 'sqlite:///:memory:'
-engine = create_engine(TEST_DATABASE_URL, connect_args={'check_same_thread': False})
+engine = create_engine(
+    TEST_DATABASE_URL,
+    connect_args={'check_same_thread': False},
+    poolclass=StaticPool,  # Keep same in-memory DB across connections
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+# Create tables once at module load
+Base.metadata.create_all(bind=engine)
 
-@pytest.fixture
+
+@pytest.fixture(scope='function', autouse=True)
 def db_session():
-    """Create test database session."""
-    Base.metadata.create_all(bind=engine)
+    """Create test database session and clean up after each test."""
     session = TestingSessionLocal()
     try:
         yield session
+    except Exception:
+        session.rollback()
+        raise
     finally:
+        # Clean up all data after each test
+        session.rollback()
+        for table in reversed(Base.metadata.sorted_tables):
+            session.execute(table.delete())
+        session.commit()
         session.close()
-        Base.metadata.drop_all(bind=engine)
 
 
 @pytest.fixture
@@ -83,15 +97,15 @@ class TestHealthEndpoint:
         assert response.status_code == 200
         data = response.json()
         assert data['status'] == 'healthy'
-        assert data['service'] == 'RegSight Watcher'
+        assert data['service'] == 'RegSight Watcher Web'
+        assert 'version' in data
+        assert 'uptime_seconds' in data
 
     def test_root_endpoint(self, client):
-        """Test root endpoint returns API info."""
-        response = client.get('/')
-        assert response.status_code == 200
-        data = response.json()
-        assert data['message'] == 'RegSight Watcher API'
-        assert data['version'] == '3.0.0'
+        """Test root endpoint redirects to login or alerts."""
+        response = client.get('/', follow_redirects=False)
+        assert response.status_code == 302  # Redirect
+        assert response.headers['location'] in ['/login', '/ui/alerts']
 
 
 class TestAuthRoutes:
@@ -217,7 +231,7 @@ class TestWatcherRoutes:
                 'url': 'https://example.com/regulation',
                 'description': 'Test regulation description',
             },
-            'comparison_strategy': 'HTML',
+            'comparison_strategy': 'html',
             'enabled': True,
         }
 
@@ -226,7 +240,7 @@ class TestWatcherRoutes:
         data = response.json()
         assert 'uuid' in data
         assert data['source']['title'] == 'Test Regulation'
-        assert data['comparison_strategy'] == 'HTML'
+        assert data['comparison_strategy'] == 'html'
         assert data['enabled'] is True
 
     def test_create_watcher_minimal(self, client, test_user, auth_headers):
@@ -241,7 +255,7 @@ class TestWatcherRoutes:
         response = client.post('/watchers', json=watcher_data)
         assert response.status_code == 201
         data = response.json()
-        assert data['comparison_strategy'] == 'HTML'  # Default
+        assert data['comparison_strategy'] == 'html'  # Default
         assert data['enabled'] is True  # Default
 
     def test_get_watcher(self, client, test_user, auth_headers):
@@ -282,12 +296,12 @@ class TestWatcherRoutes:
         watcher_uuid = create_response.json()['uuid']
 
         # Update it
-        update_data = {'enabled': False, 'comparison_strategy': 'MARKDOWN'}
+        update_data = {'enabled': False, 'comparison_strategy': 'markdown'}
         response = client.patch(f'/watchers/{watcher_uuid}', json=update_data)
         assert response.status_code == 200
         data = response.json()
         assert data['enabled'] is False
-        assert data['comparison_strategy'] == 'MARKDOWN'
+        assert data['comparison_strategy'] == 'markdown'
 
     def test_delete_watcher(self, client, test_user, auth_headers):
         """Test deleting a watcher."""

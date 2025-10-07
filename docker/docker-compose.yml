@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: regsight-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-regsight_watcher}
+      MYSQL_USER: ${MYSQL_USER:-regsight}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Web Application
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: regsight-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-regsight}:${MYSQL_PASSWORD:-password}@db:3306/${MYSQL_DATABASE:-regsight_watcher}
+      SECRET_KEY: ${SECRET_KEY}
+      STORAGE_PATH: /app/storage/snapshots
+      SCHEDULER_ENABLED: "false"  # Disabled for web service
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+    volumes:
+      - snapshot_data:/app/storage
+    ports:
+      - "8000:8000"
+    command: uvicorn src.regsight.web.app:app --host 0.0.0.0 --port 8000 --workers 4
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Background Worker
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: regsight-worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-regsight}:${MYSQL_PASSWORD:-password}@db:3306/${MYSQL_DATABASE:-regsight_watcher}
+      SECRET_KEY: ${SECRET_KEY}
+      STORAGE_PATH: /app/storage/snapshots
+      SCHEDULER_ENABLED: "true"
+      SCHEDULER_HOUR: ${SCHEDULER_HOUR:-2}
+      SCHEDULER_TIMEZONE: ${SCHEDULER_TIMEZONE:-UTC}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      REQUEST_TIMEOUT: ${REQUEST_TIMEOUT:-30}
+      USER_AGENT: ${USER_AGENT:-RegSight-Watcher/3.0}
+    volumes:
+      - snapshot_data:/app/storage
+    command: python -m regsight.worker
+
+volumes:
+  mysql_data:
+    driver: local
+  snapshot_data:
+    driver: local

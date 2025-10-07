@@ -152,6 +152,7 @@ class TestWatcherService:
         return {
             'watcher_repo': Mock(),
             'snapshot_repo': Mock(),
+            'source_repo': Mock(),
             'alert_service': Mock(),
             'snapshot_store': Mock(),
             'http_fetcher': Mock(),

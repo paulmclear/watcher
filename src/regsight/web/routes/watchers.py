@@ -1,11 +1,12 @@
 """Watcher management routes."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from regsight.application.watcher_service import WatcherService
 from regsight.domain.entities import Source, User, Watcher
 from regsight.domain.value_objects import ComparisonStrategy
-from regsight.web.dependencies import get_current_user, get_watcher_service
+from regsight.web.dependencies import get_current_user, get_db, get_watcher_service
 from regsight.web.schemas.watcher import (
     WatcherListResponse,
     WatcherRequest,
@@ -148,7 +149,7 @@ def update_watcher(
         watcher.enabled = request.enabled
 
     # Save changes
-    updated_watcher = watcher_service.watcher_repo.update(watcher)
+    updated_watcher = watcher_service.watcher_repo.save(watcher)
 
     return WatcherResponse.from_domain(updated_watcher)
 
@@ -158,6 +159,7 @@ def delete_watcher(
     watcher_uuid: str,
     current_user: User = Depends(get_current_user),
     watcher_service: WatcherService = Depends(get_watcher_service),
+    db: Session = Depends(get_db),
 ):
     """
     Delete a watcher.
@@ -166,6 +168,7 @@ def delete_watcher(
         watcher_uuid: Watcher UUID
         current_user: Current authenticated user
         watcher_service: Watcher service
+        db: Database session
 
     Raises:
         HTTPException: If watcher not found
@@ -177,7 +180,8 @@ def delete_watcher(
             status_code=status.HTTP_404_NOT_FOUND, detail='Watcher not found'
         )
 
-    watcher_service.watcher_repo.delete(watcher_uuid)
+    watcher_service.watcher_repo.delete(watcher.id)
+    db.commit()
 
 
 @router.post('/{watcher_uuid}/execute', response_model=WatcherResponse)

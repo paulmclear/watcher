@@ -8,6 +8,7 @@ from regsight.domain.entities import Alert, Snapshot, Watcher
 from regsight.infrastructure.comparison.factory import ComparatorFactory
 from regsight.infrastructure.database.repositories import (
     SnapshotRepository,
+    SourceRepository,
     WatcherRepository,
 )
 from regsight.infrastructure.http.fetcher import HttpFetcher
@@ -25,6 +26,7 @@ class WatcherService:
         self,
         watcher_repo: WatcherRepository,
         snapshot_repo: SnapshotRepository,
+        source_repo: SourceRepository,
         alert_service: AlertService,
         snapshot_store: SnapshotStore,
         http_fetcher: HttpFetcher,
@@ -36,6 +38,7 @@ class WatcherService:
         Args:
             watcher_repo: Repository for watcher persistence
             snapshot_repo: Repository for snapshot persistence
+            source_repo: Repository for source persistence
             alert_service: Service for alert operations
             snapshot_store: Storage for snapshot files
             http_fetcher: HTTP fetcher for web pages
@@ -43,6 +46,7 @@ class WatcherService:
         """
         self.watcher_repo = watcher_repo
         self.snapshot_repo = snapshot_repo
+        self.source_repo = source_repo
         self.alert_service = alert_service
         self.snapshot_store = snapshot_store
         self.http_fetcher = http_fetcher
@@ -53,12 +57,17 @@ class WatcherService:
         Create a new watcher.
 
         Args:
-            watcher: Watcher entity to create
+            watcher: Watcher entity to create (with unsaved source)
 
         Returns:
             Created watcher with UUID assigned
         """
-        return self.watcher_repo.create(watcher)
+        # Save source first if it doesn't have an ID
+        if not watcher.source.id:
+            watcher.source = self.source_repo.save(watcher.source)
+
+        # Now save the watcher
+        return self.watcher_repo.save(watcher)
 
     def execute_watcher(self, watcher_uuid: str) -> Optional[Alert]:
         """

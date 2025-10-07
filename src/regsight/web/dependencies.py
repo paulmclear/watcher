@@ -12,6 +12,7 @@ from regsight.infrastructure.comparison.factory import ComparatorFactory
 from regsight.infrastructure.database.repositories import (
     SQLAlertRepository,
     SQLSnapshotRepository,
+    SQLSourceRepository,
     SQLUserRepository,
     SQLWatcherRepository,
 )
@@ -112,6 +113,7 @@ def get_watcher_service(db: Session = Depends(get_db)) -> WatcherService:
     """
     watcher_repo = SQLWatcherRepository(db)
     snapshot_repo = SQLSnapshotRepository(db)
+    source_repo = SQLSourceRepository(db)
     alert_service = get_alert_service(db)
 
     # Infrastructure dependencies
@@ -122,6 +124,7 @@ def get_watcher_service(db: Session = Depends(get_db)) -> WatcherService:
     return WatcherService(
         watcher_repo=watcher_repo,
         snapshot_repo=snapshot_repo,
+        source_repo=source_repo,
         alert_service=alert_service,
         snapshot_store=snapshot_store,
         http_fetcher=http_fetcher,

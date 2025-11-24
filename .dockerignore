@@ -16,7 +16,7 @@ ENV/
 env/
 
 # Poetry
-poetry.lock
+# Note: poetry.lock MUST be included for reproducible builds
 
 # Testing
 .pytest_cache/

@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # MySQL database service
+  db:
+    image: mysql:8.0
+    container_name: regsight-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: regsight_watcher
+      MYSQL_USER: regsight
+      MYSQL_PASSWORD: regsight_dev_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - regsight-network
+
+  # RegSight web application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: regsight-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://regsight:regsight_dev_password@db:3306/regsight_watcher
+      SECRET_KEY: dev-secret-key-change-in-production
+      STORAGE_PATH: /app/storage/snapshots
+      SCHEDULER_ENABLED: "true"
+      SCHEDULER_HOUR: "2"
+      SCHEDULER_TIMEZONE: UTC
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      REQUEST_TIMEOUT: "30"
+      USER_AGENT: RegSight-Watcher/3.0
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount storage directory for persistent snapshots
+      - snapshot_storage:/app/storage
+      # Optional: Mount source for development (comment out for production-like testing)
+      # - ./src:/app/src:ro
+    networks:
+      - regsight-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  mysql_data:
+    driver: local
+  snapshot_storage:
+    driver: local
+
+networks:
+  regsight-network:
+    driver: bridge

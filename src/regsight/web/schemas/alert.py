@@ -114,6 +114,12 @@ class AlertCloseRequest(BaseModel):
     notes: Optional[str] = None
 
 
+class AlertStatusUpdateRequest(BaseModel):
+    """Request to update alert status."""
+
+    status: AlertStatus
+
+
 class AlertListResponse(BaseModel):
     """Alert list response with pagination info."""
 

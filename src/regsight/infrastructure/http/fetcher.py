@@ -1,7 +1,9 @@
 """HTTP fetching with timeout and retry logic."""
 
 import time
+from pathlib import Path
 from typing import Optional
+from urllib.parse import urlparse
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -61,6 +63,8 @@ class HttpFetcher:
         """
         Fetch content from URL.
 
+        Supports both HTTP/HTTPS and file:// URLs for local testing.
+
         Args:
             url: URL to fetch
 
@@ -70,9 +74,19 @@ class HttpFetcher:
         Raises:
             requests.RequestException: If fetch fails after retries
             requests.Timeout: If request times out
+            FileNotFoundError: If file:// URL points to non-existent file
         """
-        session = self._get_session()
+        parsed = urlparse(url)
 
+        # Handle file:// URLs for local testing
+        if parsed.scheme == 'file':
+            file_path = Path(parsed.path)
+            if not file_path.exists():
+                raise FileNotFoundError(f'File not found: {file_path}')
+            return file_path.read_text(encoding='utf-8')
+
+        # Handle HTTP/HTTPS URLs
+        session = self._get_session()
         response = session.get(url, timeout=self.timeout)
         response.raise_for_status()
 

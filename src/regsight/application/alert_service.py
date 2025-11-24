@@ -4,20 +4,22 @@ from typing import Optional
 
 from regsight.domain.entities import Alert, Snapshot, Watcher
 from regsight.domain.value_objects import AlertStatus
-from regsight.infrastructure.database.repositories import AlertRepository
+from regsight.infrastructure.database.repositories import AlertRepository, WatcherRepository
 
 
 class AlertService:
     """Manages alert lifecycle and operations."""
 
-    def __init__(self, alert_repo: AlertRepository):
+    def __init__(self, alert_repo: AlertRepository, watcher_repo: WatcherRepository):
         """
         Initialize alert service.
 
         Args:
             alert_repo: Repository for alert persistence
+            watcher_repo: Repository for watcher access
         """
         self.alert_repo = alert_repo
+        self.watcher_repo = watcher_repo
 
     def create_alert(
         self, watcher: Watcher, old_snapshot: Snapshot, new_snapshot: Snapshot

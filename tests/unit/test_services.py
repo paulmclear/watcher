@@ -20,9 +20,14 @@ class TestAlertService:
         return Mock()
 
     @pytest.fixture
-    def alert_service(self, mock_alert_repo):
+    def mock_watcher_repo(self):
+        """Create mock watcher repository."""
+        return Mock()
+
+    @pytest.fixture
+    def alert_service(self, mock_alert_repo, mock_watcher_repo):
         """Create AlertService instance."""
-        return AlertService(alert_repo=mock_alert_repo)
+        return AlertService(alert_repo=mock_alert_repo, watcher_repo=mock_watcher_repo)
 
     @pytest.fixture
     def sample_watcher(self):

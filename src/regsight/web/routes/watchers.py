@@ -80,6 +80,7 @@ def create_watcher(
     request: WatcherRequest,
     current_user: User = Depends(get_current_user),
     watcher_service: WatcherService = Depends(get_watcher_service),
+    db: Session = Depends(get_db),
 ):
     """
     Create a new watcher.
@@ -88,6 +89,7 @@ def create_watcher(
         request: Watcher creation request
         current_user: Current authenticated user
         watcher_service: Watcher service
+        db: Database session
 
     Returns:
         Created watcher
@@ -108,6 +110,7 @@ def create_watcher(
 
     # Save to database
     created_watcher = watcher_service.create_watcher(watcher)
+    db.commit()
 
     return WatcherResponse.from_domain(created_watcher)
 
@@ -118,6 +121,7 @@ def update_watcher(
     request: WatcherUpdateRequest,
     current_user: User = Depends(get_current_user),
     watcher_service: WatcherService = Depends(get_watcher_service),
+    db: Session = Depends(get_db),
 ):
     """
     Update a watcher.
@@ -127,6 +131,7 @@ def update_watcher(
         request: Update request
         current_user: Current authenticated user
         watcher_service: Watcher service
+        db: Database session
 
     Returns:
         Updated watcher
@@ -150,6 +155,7 @@ def update_watcher(
 
     # Save changes
     updated_watcher = watcher_service.watcher_repo.save(watcher)
+    db.commit()
 
     return WatcherResponse.from_domain(updated_watcher)
 
@@ -184,11 +190,12 @@ def delete_watcher(
     db.commit()
 
 
-@router.post('/{watcher_uuid}/execute', response_model=WatcherResponse)
+@router.post('/{watcher_uuid}/execute')
 def execute_watcher(
     watcher_uuid: str,
     current_user: User = Depends(get_current_user),
     watcher_service: WatcherService = Depends(get_watcher_service),
+    db: Session = Depends(get_db),
 ):
     """
     Execute a watcher manually.
@@ -197,15 +204,19 @@ def execute_watcher(
         watcher_uuid: Watcher UUID
         current_user: Current authenticated user
         watcher_service: Watcher service
+        db: Database session
 
     Returns:
-        Updated watcher with last_check timestamp
+        Execution result with alert status
 
     Raises:
         HTTPException: If watcher not found or execution fails
     """
     try:
         alert = watcher_service.execute_watcher(watcher_uuid)
+
+        # Commit snapshot and alert if created
+        db.commit()
 
         # Get updated watcher (will have last_check set)
         watcher = watcher_service.watcher_repo.get_by_uuid(watcher_uuid)
@@ -215,11 +226,19 @@ def execute_watcher(
                 status_code=status.HTTP_404_NOT_FOUND, detail='Watcher not found'
             )
 
-        return WatcherResponse.from_domain(watcher)
+        # Return watcher data with alert status
+        response = WatcherResponse.from_domain(watcher).dict()
+        response['alert_created'] = alert is not None
+        if alert:
+            response['alert_uuid'] = alert.uuid
+
+        return response
 
     except ValueError as e:
+        db.rollback()
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:
+        db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f'Failed to execute watcher: {str(e)}',

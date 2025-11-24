@@ -120,6 +120,10 @@ class WatcherService:
         )
         snapshot = self.snapshot_repo.save(snapshot)
 
+        # Update watcher's last_check timestamp
+        watcher.last_check = timestamp
+        self.watcher_repo.save(watcher)
+
         logger.info(f'Saved snapshot {snapshot.uuid} with hash {content_hash[:8]}')
 
         # 4. Get previous snapshot

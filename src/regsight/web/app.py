@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from regsight.web.routes import alerts, auth, pages, watchers
 
@@ -21,6 +22,8 @@ app.include_router(pages.router)
 app.include_router(auth.router)
 app.include_router(alerts.router)
 app.include_router(watchers.router)
+
+app.mount("/static", StaticFiles(directory="src/regsight/web/static"), name="static")
 
 
 # Store startup time for uptime calculation

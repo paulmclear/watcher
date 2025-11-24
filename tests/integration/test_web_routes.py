@@ -206,6 +206,94 @@ class TestAlertRoutes:
         assert response.status_code == 404
         assert 'Alert not found' in response.json()['detail']
 
+    def test_update_alert_status(self, client, test_user, auth_headers, db_session):
+        """Test updating alert status."""
+        from regsight.domain.entities import Alert, Snapshot, Source, Watcher
+        from regsight.domain.value_objects import AlertStatus, ComparisonStrategy
+        from regsight.infrastructure.database.repositories import (
+            SQLAlertRepository,
+            SQLSnapshotRepository,
+            SQLSourceRepository,
+            SQLWatcherRepository,
+        )
+        from datetime import datetime, timezone
+
+        # Create test data
+        source_repo = SQLSourceRepository(db_session)
+        source = Source(
+            title='Test Source',
+            url='https://example.com',
+        )
+        source = source_repo.save(source)
+
+        watcher_repo = SQLWatcherRepository(db_session)
+        watcher = Watcher(
+            source=source,
+            comparison_strategy=ComparisonStrategy.HTML,
+        )
+        watcher = watcher_repo.save(watcher)
+
+        snapshot_repo = SQLSnapshotRepository(db_session)
+        old_snapshot = Snapshot(
+            source=source,
+            timestamp=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            content_hash='hash1',
+            file_path='/old.html',
+        )
+        old_snapshot = snapshot_repo.save(old_snapshot)
+
+        new_snapshot = Snapshot(
+            source=source,
+            timestamp=datetime(2025, 1, 2, tzinfo=timezone.utc),
+            content_hash='hash2',
+            file_path='/new.html',
+        )
+        new_snapshot = snapshot_repo.save(new_snapshot)
+
+        alert_repo = SQLAlertRepository(db_session)
+        alert = Alert(
+            watcher=watcher,
+            old_snapshot=old_snapshot,
+            new_snapshot=new_snapshot,
+            status=AlertStatus.NOT_STARTED,
+        )
+        alert = alert_repo.save(alert)
+        db_session.commit()
+
+        # Test updating status to in_progress
+        response = client.post(
+            f'/alerts/{alert.uuid}/status',
+            json={'status': 'in_progress'}
+        )
+        assert response.status_code == 200, f"Response: {response.json()}"
+        data = response.json()
+        assert data['status'] == 'in_progress'
+
+        # Test updating status to closed
+        response = client.post(
+            f'/alerts/{alert.uuid}/status',
+            json={'status': 'closed'}
+        )
+        assert response.status_code == 200, f"Response: {response.json()}"
+        data = response.json()
+        assert data['status'] == 'closed'
+
+        # Test that we cannot change status back from closed (business rule)
+        response = client.post(
+            f'/alerts/{alert.uuid}/status',
+            json={'status': 'not_started'}
+        )
+        # Should return 400 because closed alerts cannot be reopened
+        assert response.status_code == 400, f"Response: {response.json()}"
+        assert 'Cannot reopen closed alert' in response.json()['detail']
+
+        # Test with invalid status should return 422
+        response = client.post(
+            f'/alerts/{alert.uuid}/status',
+            json={'status': 'INVALID'}
+        )
+        assert response.status_code == 422
+
 
 class TestWatcherRoutes:
     """Tests for watcher routes."""

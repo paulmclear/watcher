@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="corporate">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}RegSight Watcher{% endblock %}</title>
+
+    <!-- Lexend Font (Brand Typography) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
     <!-- TailwindCSS + DaisyUI via CDN -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
@@ -12,75 +17,248 @@
     <!-- AlpineJS -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
+    <!-- Custom RegTech Brand Styling -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // RegTech Core Colors
+                        'regtech-blue': '#002959',      // Core blue (Pantone 295)
+                        'regtech-dark-green': '#006975', // Dark green (Pantone 2238)
+                        'regtech-mid-blue': '#00B5ED',   // Mid blue (Pantone 306)
+                        'regtech-green': '#47A340',      // Core green (Pantone 7738)
+                        'regtech-light-green': '#78BF26', // Light green (Pantone 368)
+
+                        // Secondary Blues
+                        'regtech-light-blue': '#99DBF7',
+                        'regtech-second-blue': '#0094D4',
+                        'regtech-second-dark-blue': '#297DA6',
+
+                        // Secondary Greens
+                        'regtech-second-light-green': '#A4C845',
+                        'regtech-second-mid-green': '#618C1F',
+                        'regtech-second-dark-green': '#005740',
+                    },
+                    fontFamily: {
+                        'sans': ['Lexend', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            overflow-y: auto !important;
+        }
+
+        html {
+            overflow-y: auto !important;
+        }
+
+        /* RegTech gradient background for hero sections */
+        .regtech-gradient {
+            background: linear-gradient(135deg, #002959 0%, #006975 100%);
+        }
+
+        /* Accent line pattern */
+        .regtech-accent-line {
+            border-left: 4px solid #00B5ED;
+        }
+
+        /* Diff container styles - scoped to prevent leaking */
+        .diff-container .legend {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background-color: #f3f4f6;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+        }
+        .diff-container .legend-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .diff-container .legend-items {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+        }
+        .diff-container .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .diff-container .legend-color {
+            width: 1.5rem;
+            height: 1rem;
+            border-radius: 0.25rem;
+            border: 1px solid #d1d5db;
+        }
+        .diff-container .legend-color.added {
+            background-color: #00fc7a;
+        }
+        .diff-container .legend-color.changed {
+            background-color: #dff62e;
+        }
+        .diff-container .legend-color.deleted {
+            background-color: #fb5353;
+        }
+        .diff-container table.diff {
+            display: table;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            border: 1px solid #e5e7eb;
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 0.8125rem;
+            background-color: white;
+        }
+        .diff-container .diff_header {
+            background-color: #f3f4f6;
+            padding: 0.5rem;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+        .diff-container .diff_next {
+            background-color: #e5e7eb;
+            width: 1%;
+            text-align: center;
+            padding: 0.25rem;
+        }
+        .diff-container .diff_add {
+            background-color: #00fc7a;
+        }
+        .diff-container .diff_chg {
+            background-color: #dff62e;
+        }
+        .diff-container .diff_sub {
+            background-color: #fb5353;
+        }
+        .diff-container td {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #e5e7eb;
+            vertical-align: top;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .diff-container td.diff_header {
+            font-family: 'Lexend', sans-serif;
+        }
+        .diff-container th {
+            padding: 0.5rem;
+            border: 1px solid #e5e7eb;
+            font-weight: 600;
+            text-align: center;
+        }
+        .diff-container th.diff_next {
+            background-color: #e5e7eb;
+            width: 1%;
+        }
+        .diff-container th.diff_header {
+            background-color: #f3f4f6;
+            font-family: 'Lexend', sans-serif;
+        }
+    </style>
+
     {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen bg-base-200">
-    <!-- Navbar -->
-    <div class="navbar bg-base-100 shadow-lg">
-        <div class="flex-1">
-            <a href="/" class="btn btn-ghost text-xl">
-                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                RegSight Watcher
-            </a>
-        </div>
+<body class="min-h-screen bg-gray-50">
+    <!-- Navbar with RegTech Blue -->
+    <nav class="bg-regtech-blue shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo and Brand -->
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center space-x-3 text-white hover:text-regtech-mid-blue transition-colors">
+                        <!-- <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div class="flex flex-col">
+                            <span class="text-xl font-bold tracking-tight">RegSight</span>
+                            <span class="text-xs text-regtech-light-blue">Watcher</span>
+                        </div> -->
+                        <img width="120" src="{{ url_for('static', path='/img/Plenitude Logo RegSight RGB-White.svg') }}" alt="" />
+                    </a>
+                </div>
 
-        {% if current_user %}
-        <div class="flex-none gap-2">
-            <a href="/ui/alerts" class="btn btn-ghost">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-                Alerts
-            </a>
-            <a href="/ui/watchers" class="btn btn-ghost">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                Watchers
-            </a>
-            <a href="/docs" class="btn btn-ghost btn-sm" target="_blank" title="API Documentation">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-            </a>
+                {% if current_user %}
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-2">
+                    <a href="/ui/alerts" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-white hover:bg-regtech-dark-green transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="font-medium">Alerts</span>
+                    </a>
+                    <a href="/ui/watchers" class="flex items-center space-x-2 px-4 py-2 rounded-lg text-white hover:bg-regtech-dark-green transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span class="font-medium">Watchers</span>
+                    </a>
+                    <a href="/docs" target="_blank" title="API Documentation" class="flex items-center px-3 py-2 rounded-lg text-white hover:bg-regtech-dark-green transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </a>
+                </div>
 
-            <div class="dropdown dropdown-end">
-                <label tabindex="0" class="btn btn-ghost btn-circle avatar placeholder">
-                    <div class="bg-neutral text-neutral-content rounded-full w-10">
-                        <span class="text-xl">{{ current_user.username[0].upper() }}</span>
+                <!-- User Menu -->
+                <div class="relative" x-data="{ open: false }">
+                    <button @click="open = !open" class="flex items-center space-x-2 text-white hover:text-regtech-mid-blue transition-colors">
+                        <div class="w-10 h-10 rounded-full bg-regtech-mid-blue flex items-center justify-center font-bold">
+                            {{ current_user.username[0].upper() }}
+                        </div>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div x-show="open"
+                         @click.away="open = false"
+                         x-transition:enter="transition ease-out duration-100"
+                         x-transition:enter-start="transform opacity-0 scale-95"
+                         x-transition:enter-end="transform opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-75"
+                         x-transition:leave-start="transform opacity-100 scale-100"
+                         x-transition:leave-end="transform opacity-0 scale-95"
+                         class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 z-50"
+                         style="display: none;">
+                        <div class="px-4 py-2 text-sm text-gray-700 border-b border-gray-200">
+                            <p class="font-medium">{{ current_user.username }}</p>
+                        </div>
+                        <a href="/auth/logout" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
+                            Logout
+                        </a>
                     </div>
-                </label>
-                <ul tabindex="0" class="mt-3 z-[1] p-2 shadow menu menu-sm dropdown-content bg-base-100 rounded-box w-52">
-                    <li class="menu-title">
-                        <span>{{ current_user.username }}</span>
-                    </li>
-                    <li><a href="/auth/logout" class="text-error">Logout</a></li>
-                </ul>
+                </div>
+                {% endif %}
             </div>
         </div>
-        {% endif %}
-    </div>
+    </nav>
 
     <!-- Main Content -->
     <main class="container mx-auto px-4 py-8">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Toast notifications -->
+    <!-- Toast notifications with RegTech colors -->
     <div x-data="{ show: false, message: '', type: 'success' }"
          @show-toast.window="show = true; message = $event.detail.message; type = $event.detail.type || 'success'; setTimeout(() => show = false, 3000)"
          x-show="show"
          x-transition
-         class="toast toast-top toast-end">
-        <div class="alert"
+         class="fixed top-4 right-4 z-50">
+        <div class="rounded-lg shadow-lg px-6 py-4 text-white font-medium"
              :class="{
-                 'alert-success': type === 'success',
-                 'alert-error': type === 'error',
-                 'alert-warning': type === 'warning',
-                 'alert-info': type === 'info'
+                 'bg-regtech-green': type === 'success',
+                 'bg-red-600': type === 'error',
+                 'bg-yellow-500': type === 'warning',
+                 'bg-regtech-mid-blue': type === 'info'
              }">
             <span x-text="message"></span>
         </div>

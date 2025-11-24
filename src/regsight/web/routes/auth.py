@@ -93,3 +93,27 @@ def get_current_user_info(current_user=Depends(get_current_user)):
         User information
     """
     return UserResponse.from_orm(current_user)
+
+
+@router.get('/users', response_model=list[UserResponse])
+def list_users(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Get list of all active users for assignment.
+
+    Args:
+        current_user: Current authenticated user
+        db: Database session
+
+    Returns:
+        List of active users
+    """
+    user_repo = SQLUserRepository(db)
+    users = user_repo.get_all()
+
+    # Only return active users
+    active_users = [user for user in users if user.is_active]
+
+    return [UserResponse.from_orm(user) for user in active_users]

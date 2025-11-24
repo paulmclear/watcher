@@ -98,7 +98,8 @@ def get_alert_service(db: Session = Depends(get_db)) -> AlertService:
         AlertService instance
     """
     alert_repo = SQLAlertRepository(db)
-    return AlertService(alert_repo=alert_repo)
+    watcher_repo = SQLWatcherRepository(db)
+    return AlertService(alert_repo=alert_repo, watcher_repo=watcher_repo)
 
 
 def get_watcher_service(db: Session = Depends(get_db)) -> WatcherService:

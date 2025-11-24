@@ -3,119 +3,199 @@
 {% block title %}Alerts - RegSight Watcher{% endblock %}
 
 {% block content %}
-<div x-data="alertsList()" x-init="loadAlerts()">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold">Alerts</h1>
+<div x-data="alertsList()" x-init="await init(); await loadAlerts()">
+    <!-- Page Header with RegTech Styling -->
+    <div class="mb-8">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-4xl font-bold text-regtech-blue mb-2">Alerts</h1>
+                <p class="text-gray-600">Monitor and review regulatory changes</p>
+            </div>
 
-        <div class="flex gap-2">
-            <!-- Status Filter -->
-            <select x-model="statusFilter" @change="filterAlerts()" class="select select-bordered">
-                <option value="">All Statuses</option>
-                <option value="NOT_STARTED">Not Started</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="CLOSED">Closed</option>
-            </select>
+            <!-- Filter and Actions -->
+            <div class="flex gap-3 items-center">
+                <div class="flex gap-2 items-center">
+                    <label class="text-sm font-medium text-gray-700">Status:</label>
+                    <select x-model="statusFilter" @change="filterAlerts()" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-regtech-mid-blue focus:border-transparent">
+                        <option value="">All</option>
+                        <option value="not_started">Not Started</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
 
-            <!-- Refresh Button -->
-            <button @click="loadAlerts()" class="btn btn-circle btn-ghost">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                </svg>
-            </button>
+                <div class="flex gap-2 items-center">
+                    <label class="text-sm font-medium text-gray-700">Assignment:</label>
+                    <select x-model="assignmentFilter" @change="filterAlerts()" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-regtech-mid-blue focus:border-transparent">
+                        <option value="">All</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="unassigned">Unassigned</option>
+                        <option value="mine">My Alerts</option>
+                    </select>
+                </div>
+
+                <button @click="loadAlerts()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Refresh">
+                    <svg class="w-6 h-6 text-regtech-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards with RegTech Colors -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6 regtech-accent-line">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 mb-1">Total Alerts</p>
+                    <p class="text-3xl font-bold text-regtech-blue" x-text="allAlerts.length">0</p>
+                </div>
+                <div class="w-12 h-12 bg-regtech-light-blue rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-regtech-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 mb-1">Not Started</p>
+                    <p class="text-3xl font-bold text-red-600" x-text="countByStatus('not_started')">0</p>
+                </div>
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 mb-1">In Progress</p>
+                    <p class="text-3xl font-bold text-yellow-600" x-text="countByStatus('in_progress')">0</p>
+                </div>
+                <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-regtech-green">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 mb-1">Closed</p>
+                    <p class="text-3xl font-bold text-regtech-green" x-text="countByStatus('closed')">0</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-regtech-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Loading State -->
-    <div x-show="loading" class="flex justify-center py-12">
-        <span class="loading loading-spinner loading-lg"></span>
+    <div x-show="loading" class="flex justify-center py-16">
+        <div class="text-center">
+            <svg class="animate-spin h-12 w-12 text-regtech-mid-blue mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-gray-600">Loading alerts...</p>
+        </div>
     </div>
 
     <!-- Error State -->
-    <div x-show="error" x-transition class="alert alert-error mb-4">
-        <span x-text="error"></span>
+    <div x-show="error" x-transition class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded">
+        <p class="text-red-700" x-text="error"></p>
     </div>
 
     <!-- Empty State -->
-    <div x-show="!loading && filteredAlerts.length === 0" class="text-center py-12">
-        <svg class="mx-auto h-12 w-12 text-base-content/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div x-show="!loading && filteredAlerts.length === 0" class="text-center py-16 bg-white rounded-lg shadow-md">
+        <svg class="mx-auto h-20 w-20 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
         </svg>
-        <h3 class="mt-2 text-lg font-medium">No alerts</h3>
-        <p class="mt-1 text-sm text-base-content/70">No alerts match your current filter.</p>
+        <h3 class="text-xl font-medium text-gray-700 mb-2">No alerts found</h3>
+        <p class="text-gray-500">No alerts match your current filter.</p>
     </div>
 
     <!-- Alerts Table -->
-    <div x-show="!loading && filteredAlerts.length > 0" class="overflow-x-auto">
-        <table class="table table-zebra">
-            <thead>
-                <tr>
-                    <th>Status</th>
-                    <th>Watcher</th>
-                    <th>Source</th>
-                    <th>Detected</th>
-                    <th>Assigned To</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <template x-for="alert in filteredAlerts" :key="alert.uuid">
-                    <tr class="hover">
-                        <td>
-                            <span class="badge"
-                                  :class="{
-                                      'badge-error': alert.status === 'NOT_STARTED',
-                                      'badge-warning': alert.status === 'IN_PROGRESS',
-                                      'badge-success': alert.status === 'CLOSED'
-                                  }"
-                                  x-text="formatStatus(alert.status)">
-                            </span>
-                        </td>
-                        <td>
-                            <div class="font-medium" x-text="alert.watcher.source.title"></div>
-                            <div class="text-sm opacity-70" x-text="alert.watcher.comparison_strategy"></div>
-                        </td>
-                        <td>
-                            <a :href="alert.watcher.source.url"
-                               target="_blank"
-                               class="link link-primary text-sm"
-                               x-text="truncateUrl(alert.watcher.source.url)">
-                            </a>
-                        </td>
-                        <td>
-                            <span class="text-sm" x-text="formatDate(alert.new_snapshot.timestamp)"></span>
-                        </td>
-                        <td>
-                            <span x-show="alert.assigned_to" class="badge badge-outline" x-text="alert.assigned_to"></span>
-                            <span x-show="!alert.assigned_to" class="text-sm opacity-50">Unassigned</span>
-                        </td>
-                        <td>
-                            <a :href="`/ui/alerts/${alert.uuid}`" class="btn btn-sm btn-primary">
-                                View Details
-                            </a>
-                        </td>
+    <div x-show="!loading && filteredAlerts.length > 0" class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-regtech-blue text-white">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-medium">Status</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium">Watcher</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium">Source</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium">Detected</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium">Assigned To</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium">Actions</th>
                     </tr>
-                </template>
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    <template x-for="alert in filteredAlerts" :key="alert.uuid">
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <span class="inline-flex px-3 py-1 text-xs font-medium rounded-full"
+                                      :class="{
+                                          'bg-red-100 text-red-800': alert.status === 'not_started',
+                                          'bg-yellow-100 text-yellow-800': alert.status === 'in_progress',
+                                          'bg-green-100 text-green-800': alert.status === 'closed'
+                                      }"
+                                      x-text="formatStatus(alert.status)">
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="font-medium text-gray-900" x-text="alert.watcher.source.title"></div>
+                                <div class="text-sm text-gray-500">
+                                    <span class="inline-flex px-2 py-1 text-xs rounded bg-regtech-light-blue text-regtech-blue" x-text="alert.watcher.comparison_strategy.toUpperCase()"></span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <a :href="alert.watcher.source.url"
+                                   target="_blank"
+                                   class="text-sm text-regtech-mid-blue hover:text-regtech-blue hover:underline"
+                                   x-text="truncateUrl(alert.watcher.source.url)">
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600">
+                                <span x-text="formatDate(alert.new_snapshot.timestamp)"></span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span x-show="alert.assigned_to" class="inline-flex px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700" x-text="alert.assigned_to"></span>
+                                <span x-show="!alert.assigned_to" class="text-sm text-gray-400">Unassigned</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex gap-2">
+                                    <template x-if="alert.status === 'not_started' || (alert.status === 'in_progress' && !alert.assigned_to)">
+                                        <button @click="quickAssign(alert.uuid)" class="inline-flex items-center px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600 text-white text-xs font-medium rounded transition-colors" title="Assign to me">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                            </svg>
+                                        </button>
+                                    </template>
 
-        <!-- Stats -->
-        <div class="stats shadow mt-6 w-full">
-            <div class="stat">
-                <div class="stat-title">Total Alerts</div>
-                <div class="stat-value" x-text="allAlerts.length"></div>
-            </div>
-            <div class="stat">
-                <div class="stat-title">Not Started</div>
-                <div class="stat-value text-error" x-text="countByStatus('NOT_STARTED')"></div>
-            </div>
-            <div class="stat">
-                <div class="stat-title">In Progress</div>
-                <div class="stat-value text-warning" x-text="countByStatus('IN_PROGRESS')"></div>
-            </div>
-            <div class="stat">
-                <div class="stat-title">Closed</div>
-                <div class="stat-value text-success" x-text="countByStatus('CLOSED')"></div>
-            </div>
+                                    <a :href="`/ui/alerts/${alert.uuid}`" class="inline-flex items-center px-4 py-1.5 bg-regtech-blue hover:bg-regtech-dark-green text-white text-xs font-medium rounded transition-colors">
+                                        View
+                                        <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -128,27 +208,42 @@ function alertsList() {
         allAlerts: [],
         filteredAlerts: [],
         statusFilter: '',
+        assignmentFilter: '',
+        currentUser: null,
         loading: true,
         error: '',
+
+        async init() {
+            // Get current user for "My Alerts" filter
+            try {
+                const userResponse = await fetch('/auth/me');
+                if (userResponse.ok) {
+                    this.currentUser = await userResponse.json();
+                }
+            } catch (err) {
+                console.error('Error loading current user:', err);
+            }
+        },
 
         async loadAlerts() {
             this.loading = true;
             this.error = '';
 
             try {
-                const response = await fetch('/alerts');
-
-                if (!response.ok) {
-                    if (response.status === 401) {
+                // Always fetch all alerts for stats
+                const allResponse = await fetch('/alerts');
+                if (!allResponse.ok) {
+                    if (allResponse.status === 401) {
                         window.location.href = '/login';
                         return;
                     }
                     throw new Error('Failed to load alerts');
                 }
+                const allData = await allResponse.json();
+                this.allAlerts = allData.alerts || [];
 
-                const data = await response.json();
-                this.allAlerts = data.alerts || [];
-                this.filterAlerts();
+                // Apply filters
+                this.applyFilters();
             } catch (err) {
                 this.error = err.message;
             } finally {
@@ -156,14 +251,29 @@ function alertsList() {
             }
         },
 
-        filterAlerts() {
+        applyFilters() {
+            let filtered = this.allAlerts;
+
+            // Apply status filter
             if (this.statusFilter) {
-                this.filteredAlerts = this.allAlerts.filter(
-                    alert => alert.status === this.statusFilter
-                );
-            } else {
-                this.filteredAlerts = this.allAlerts;
+                filtered = filtered.filter(alert => alert.status === this.statusFilter);
             }
+
+            // Apply assignment filter
+            if (this.assignmentFilter === 'assigned') {
+                filtered = filtered.filter(alert => alert.assigned_to);
+            } else if (this.assignmentFilter === 'unassigned') {
+                filtered = filtered.filter(alert => !alert.assigned_to);
+            } else if (this.assignmentFilter === 'mine' && this.currentUser) {
+                filtered = filtered.filter(alert => alert.assigned_to === this.currentUser.email);
+            }
+
+            this.filteredAlerts = filtered;
+        },
+
+        filterAlerts() {
+            // Apply filters client-side
+            this.applyFilters();
         },
 
         countByStatus(status) {
@@ -184,6 +294,41 @@ function alertsList() {
                 return url.substring(0, 47) + '...';
             }
             return url;
+        },
+
+        async quickAssign(alertUuid) {
+            if (!this.currentUser) {
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: 'Unable to get current user', type: 'error' }
+                }));
+                return;
+            }
+
+            try {
+                const response = await fetch(`/alerts/${alertUuid}/assign`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ assigned_to: this.currentUser.email })
+                });
+
+                if (response.ok) {
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: { message: 'Alert assigned successfully', type: 'success' }
+                    }));
+                    // Reload alerts to show updated status
+                    await this.loadAlerts();
+                } else {
+                    const error = await response.json();
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: { message: error.detail || 'Failed to assign alert', type: 'error' }
+                    }));
+                }
+            } catch (err) {
+                console.error('Error assigning alert:', err);
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: 'Error assigning alert', type: 'error' }
+                }));
+            }
         }
     }
 }

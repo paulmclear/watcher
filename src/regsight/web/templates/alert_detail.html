@@ -36,9 +36,9 @@
 
                     <span class="badge badge-lg"
                           :class="{
-                              'badge-error': alert.status === 'NOT_STARTED',
-                              'badge-warning': alert.status === 'IN_PROGRESS',
-                              'badge-success': alert.status === 'CLOSED'
+                              'badge-error': alert.status === 'not_started',
+                              'badge-warning': alert.status === 'in_progress',
+                              'badge-success': alert.status === 'closed'
                           }"
                           x-text="formatStatus(alert.status)">
                     </span>
@@ -62,25 +62,56 @@
                     </div>
                 </div>
 
-                <!-- Actions -->
+                <div class="divider"></div>
+
+                <!-- Management Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Status Control -->
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Status</span>
+                        </label>
+                        <select x-model="selectedStatus" @change="updateStatus()" class="select select-bordered w-full">
+                            <option value="not_started">Not Started</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <!-- Assignment Control -->
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Assign To</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <select x-model="selectedAssignee" class="select select-bordered flex-1">
+                                <option value="">Unassigned</option>
+                                <template x-for="user in users" :key="user.uuid">
+                                    <option :value="user.email" x-text="user.username + ' (' + user.email + ')'"></option>
+                                </template>
+                            </select>
+                            <button @click="assignAlert()" class="btn btn-primary">
+                                Assign
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Actions -->
                 <div class="card-actions justify-end mt-4">
-                    <template x-if="alert.status === 'NOT_STARTED'">
-                        <button @click="assignToMe()" class="btn btn-primary">
-                            Assign to Me
-                        </button>
-                    </template>
-
-                    <template x-if="alert.status === 'IN_PROGRESS' && !alert.assigned_to">
-                        <button @click="assignToMe()" class="btn btn-primary">
-                            Assign to Me
-                        </button>
-                    </template>
-
-                    <template x-if="alert.status !== 'CLOSED'">
-                        <button @click="showCloseModal = true" class="btn btn-success">
-                            Close Alert
-                        </button>
-                    </template>
+                    <button @click="showNotesModal = true" class="btn btn-outline" x-show="alert.notes">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        View Notes
+                    </button>
+                    <button @click="showAddNotesModal = true" class="btn btn-outline">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        Add Notes
+                    </button>
                 </div>
             </div>
         </div>
@@ -115,7 +146,9 @@
 
                 <div class="mt-4">
                     <!-- Diff View -->
-                    <div x-show="diffView === 'diff'" x-html="diffHtml"></div>
+                    <div x-show="diffView === 'diff'" class="border border-base-300 rounded-lg p-4 bg-base-200">
+                        <div x-html="diffHtml"></div>
+                    </div>
 
                     <!-- Old Version -->
                     <div x-show="diffView === 'old'">
@@ -123,8 +156,8 @@
                             <div class="mockup-browser-toolbar">
                                 <div class="input" x-text="alert.watcher.source.url"></div>
                             </div>
-                            <div class="px-4 py-6 border-t border-base-300 max-h-96 overflow-auto">
-                                <iframe :srcdoc="oldContent" class="w-full h-full" style="min-height: 500px"></iframe>
+                            <div class="px-4 py-6 border-t border-base-300">
+                                <iframe :srcdoc="oldContent" class="w-full border-0" style="height: 1200px"></iframe>
                             </div>
                         </div>
                     </div>
@@ -135,8 +168,8 @@
                             <div class="mockup-browser-toolbar">
                                 <div class="input" x-text="alert.watcher.source.url"></div>
                             </div>
-                            <div class="px-4 py-6 border-t border-base-300 max-h-96 overflow-auto">
-                                <iframe :srcdoc="newContent" class="w-full h-full" style="min-height: 500px"></iframe>
+                            <div class="px-4 py-6 border-t border-base-300">
+                                <iframe :srcdoc="newContent" class="w-full border-0" style="height: 1200px"></iframe>
                             </div>
                         </div>
                     </div>
@@ -145,22 +178,35 @@
         </div>
     </div>
 
-    <!-- Close Alert Modal -->
-    <div x-show="showCloseModal" class="modal modal-open">
+    <!-- View Notes Modal -->
+    <div x-show="showNotesModal" class="modal modal-open" @click.self="showNotesModal = false">
         <div class="modal-box">
-            <h3 class="font-bold text-lg">Close Alert</h3>
-            <p class="py-4">Add notes about this alert before closing:</p>
+            <h3 class="font-bold text-lg">Alert Notes</h3>
+            <div class="py-4">
+                <p class="whitespace-pre-wrap" x-text="alert.notes"></p>
+            </div>
+            <div class="modal-action">
+                <button @click="showNotesModal = false" class="btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Notes Modal -->
+    <div x-show="showAddNotesModal" class="modal modal-open" @click.self="showAddNotesModal = false">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Add Notes</h3>
+            <p class="py-4">Add notes to this alert:</p>
 
             <textarea
-                x-model="closeNotes"
+                x-model="newNotes"
                 class="textarea textarea-bordered w-full"
                 placeholder="Enter notes about the changes reviewed..."
                 rows="4"
             ></textarea>
 
             <div class="modal-action">
-                <button @click="showCloseModal = false" class="btn">Cancel</button>
-                <button @click="closeAlert()" class="btn btn-success">Close Alert</button>
+                <button @click="showAddNotesModal = false" class="btn">Cancel</button>
+                <button @click="saveNotes()" class="btn btn-primary">Save Notes</button>
             </div>
         </div>
     </div>
@@ -173,16 +219,26 @@ function alertDetail(alertUuid) {
     return {
         alertUuid: alertUuid,
         alert: null,
+        users: [],
+        selectedStatus: '',
+        selectedAssignee: '',
         diffHtml: '',
         oldContent: '',
         newContent: '',
         diffView: 'diff',
         loading: true,
-        showCloseModal: false,
-        closeNotes: '',
+        showNotesModal: false,
+        showAddNotesModal: false,
+        newNotes: '',
 
         async loadAlert() {
             try {
+                // Load users for assignment dropdown
+                const usersResponse = await fetch('/auth/users');
+                if (usersResponse.ok) {
+                    this.users = await usersResponse.json();
+                }
+
                 // Load alert details
                 const alertResponse = await fetch(`/alerts/${this.alertUuid}`);
                 if (!alertResponse.ok) {
@@ -194,10 +250,26 @@ function alertDetail(alertUuid) {
                 }
                 this.alert = await alertResponse.json();
 
+                // Set selected values
+                this.selectedStatus = this.alert.status;
+                this.selectedAssignee = this.alert.assigned_to || '';
+
                 // Load diff
                 const diffResponse = await fetch(`/alerts/${this.alertUuid}/diff`);
                 if (diffResponse.ok) {
                     this.diffHtml = await diffResponse.text();
+                }
+
+                // Load old snapshot content
+                const oldResponse = await fetch(`/alerts/${this.alertUuid}/snapshots/old`);
+                if (oldResponse.ok) {
+                    this.oldContent = await oldResponse.text();
+                }
+
+                // Load new snapshot content
+                const newResponse = await fetch(`/alerts/${this.alertUuid}/snapshots/new`);
+                if (newResponse.ok) {
+                    this.newContent = await newResponse.text();
                 }
 
                 this.loading = false;
@@ -207,47 +279,104 @@ function alertDetail(alertUuid) {
             }
         },
 
-        async assignToMe() {
-            try {
-                // Get current user
-                const userResponse = await fetch('/auth/me');
-                const user = await userResponse.json();
+        async updateStatus() {
+            if (this.selectedStatus === this.alert.status) {
+                return; // No change
+            }
 
-                // Assign alert
-                const response = await fetch(`/alerts/${this.alertUuid}/assign`, {
+            try {
+
+                console.log(this.selectedStatus);
+
+                const response = await fetch(`/alerts/${this.alertUuid}/status`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ analyst_email: user.email })
+                    body: JSON.stringify({ status: this.selectedStatus })
                 });
 
                 if (response.ok) {
                     this.alert = await response.json();
                     window.dispatchEvent(new CustomEvent('show-toast', {
-                        detail: 'Alert assigned successfully'
+                        detail: { message: 'Status updated successfully', type: 'success' }
+                    }));
+                } else {
+                    const error = await response.json();
+                    // Revert the selection
+                    this.selectedStatus = this.alert.status;
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: { message: error.detail || 'Failed to update status', type: 'error' }
+                    }));
+                }
+            } catch (err) {
+                console.error('Error updating status:', err);
+                this.selectedStatus = this.alert.status;
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: 'Error updating status', type: 'error' }
+                }));
+            }
+        },
+
+        async assignAlert() {
+            try {
+                const response = await fetch(`/alerts/${this.alertUuid}/assign`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ assigned_to: this.selectedAssignee })
+                });
+
+                if (response.ok) {
+                    this.alert = await response.json();
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: { message: 'Alert assigned successfully', type: 'success' }
+                    }));
+                } else {
+                    const error = await response.json();
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: { message: error.detail || 'Failed to assign alert', type: 'error' }
                     }));
                 }
             } catch (err) {
                 console.error('Error assigning alert:', err);
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: 'Error assigning alert', type: 'error' }
+                }));
             }
         },
 
-        async closeAlert() {
+        async saveNotes() {
+            if (!this.newNotes.trim()) {
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: 'Please enter notes', type: 'warning' }
+                }));
+                return;
+            }
+
             try {
+                // Use the close endpoint to save notes
                 const response = await fetch(`/alerts/${this.alertUuid}/close`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ notes: this.closeNotes })
+                    body: JSON.stringify({ notes: this.newNotes })
                 });
 
                 if (response.ok) {
                     this.alert = await response.json();
-                    this.showCloseModal = false;
+                    this.showAddNotesModal = false;
+                    this.newNotes = '';
                     window.dispatchEvent(new CustomEvent('show-toast', {
-                        detail: 'Alert closed successfully'
+                        detail: { message: 'Notes saved successfully', type: 'success' }
+                    }));
+                } else {
+                    const error = await response.json();
+                    window.dispatchEvent(new CustomEvent('show-toast', {
+                        detail: { message: error.detail || 'Failed to save notes', type: 'error' }
                     }));
                 }
             } catch (err) {
-                console.error('Error closing alert:', err);
+                console.error('Error saving notes:', err);
+                window.dispatchEvent(new CustomEvent('show-toast', {
+                    detail: { message: 'Error saving notes', type: 'error' }
+                }));
             }
         },
 

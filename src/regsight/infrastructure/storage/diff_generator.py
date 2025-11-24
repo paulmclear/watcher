@@ -35,16 +35,57 @@ class DiffGenerator:
         old_lines = old_content.splitlines(keepends=True)
         new_lines = new_content.splitlines(keepends=True)
 
-        # Generate HTML diff using difflib
+        # Generate HTML diff using difflib without column headers
         differ = difflib.HtmlDiff(wrapcolumn=80)
-        diff_html = differ.make_file(
+        diff_table = differ.make_table(
             old_lines,
             new_lines,
-            fromdesc='Previous Version',
-            todesc='Current Version',
+            fromdesc='',  # Empty to avoid duplicate headers
+            todesc='',
             context=True,
             numlines=3,
         )
+
+        # Add custom header row to the table
+        # Insert after the opening <table> tag
+        diff_table = diff_table.replace(
+            '<table class="diff"',
+            '''<table class="diff"'''
+        ).replace(
+            '<tbody>',
+            '''<thead>
+                <tr>
+                    <th class="diff_next"></th>
+                    <th colspan="2" class="diff_header">Old Version</th>
+                    <th class="diff_next"></th>
+                    <th colspan="2" class="diff_header">New Version</th>
+                </tr>
+            </thead>
+            <tbody>''',
+            1  # Only replace first occurrence
+        )
+
+        # Wrap table in a container - styles are in base.html to prevent injection issues
+        diff_html = f'''<div class="diff-container">
+    <div class="legend">
+        <div class="legend-title">Legend</div>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-color added"></div>
+                <span>Added</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color changed"></div>
+                <span>Changed</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color deleted"></div>
+                <span>Deleted</span>
+            </div>
+        </div>
+    </div>
+    {diff_table}
+</div>'''
 
         # Save diff to file
         diff_file = self.base_path / f'alert_{alert_uuid}.html'

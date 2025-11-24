@@ -146,6 +146,11 @@ class AlertRepository(ABC):
         pass
 
     @abstractmethod
+    def get_by_watcher(self, watcher_id: int) -> list[Alert]:
+        """Get all alerts for a specific watcher."""
+        pass
+
+    @abstractmethod
     def get_all(self) -> list[Alert]:
         """Get all alerts."""
         pass
@@ -324,8 +329,13 @@ class SQLWatcherRepository(WatcherRepository):
             self.session.add(model)
 
         self.session.flush()
-        # Reload with source relationship
-        self.session.refresh(model)
+        # Reload with source relationship eagerly loaded
+        model = (
+            self.session.query(WatcherModel)
+            .options(joinedload(WatcherModel.source))
+            .filter_by(id=model.id)
+            .first()
+        )
         return self._to_domain(model)
 
     def delete(self, watcher_id: int) -> None:
@@ -442,8 +452,13 @@ class SQLSnapshotRepository(SnapshotRepository):
             self.session.add(model)
 
         self.session.flush()
-        # Reload with source relationship
-        self.session.refresh(model)
+        # Reload with source relationship eagerly loaded
+        model = (
+            self.session.query(SnapshotModel)
+            .options(joinedload(SnapshotModel.source))
+            .filter_by(id=model.id)
+            .first()
+        )
         return self._to_domain(model)
 
     def delete_old_snapshots(self, source_id: int, keep_count: int = 100) -> int:
@@ -543,6 +558,21 @@ class SQLAlertRepository(AlertRepository):
                 joinedload(AlertModel.new_snapshot).joinedload(SnapshotModel.source),
             )
             .filter_by(status=status)
+            .order_by(AlertModel.created_at.desc())
+            .all()
+        )
+        return [self._to_domain(m) for m in models]
+
+    def get_by_watcher(self, watcher_id: int) -> list[Alert]:
+        """Get all alerts for a specific watcher."""
+        models = (
+            self.session.query(AlertModel)
+            .options(
+                joinedload(AlertModel.watcher).joinedload(WatcherModel.source),
+                joinedload(AlertModel.old_snapshot).joinedload(SnapshotModel.source),
+                joinedload(AlertModel.new_snapshot).joinedload(SnapshotModel.source),
+            )
+            .filter_by(watcher_id=watcher_id)
             .order_by(AlertModel.created_at.desc())
             .all()
         )

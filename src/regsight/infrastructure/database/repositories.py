@@ -1,5 +1,6 @@
 """Repository implementations for database access."""
 
+import hashlib
 import json
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
@@ -21,6 +22,11 @@ from .models import (
     UserModel,
     WatcherModel,
 )
+
+
+def _compute_url_hash(url: str) -> str:
+    """Compute SHA256 hash of URL for unique constraint."""
+    return hashlib.sha256(url.encode('utf-8')).hexdigest()
 
 
 class SourceRepository(ABC):
@@ -210,8 +216,9 @@ class SQLSourceRepository(SourceRepository):
         return self._to_domain(model) if model else None
 
     def get_by_url(self, url: str) -> Optional[Source]:
-        """Get source by URL."""
-        model = self.session.query(SourceModel).filter_by(url=url).first()
+        """Get source by URL hash."""
+        url_hash = _compute_url_hash(url)
+        model = self.session.query(SourceModel).filter_by(url_hash=url_hash).first()
         return self._to_domain(model) if model else None
 
     def get_all(self) -> list[Source]:
@@ -228,6 +235,7 @@ class SQLSourceRepository(SourceRepository):
                 raise SourceNotFoundError(f'Source {source.id} not found')
             model.title = source.title
             model.url = source.url
+            model.url_hash = _compute_url_hash(source.url)
             model.description = source.description
         else:
             # Create new
@@ -260,6 +268,7 @@ class SQLSourceRepository(SourceRepository):
             uuid=source.uuid,
             title=source.title,
             url=source.url,
+            url_hash=_compute_url_hash(source.url),
             description=source.description,
             created_at=source.created_at,
         )

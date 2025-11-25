@@ -27,11 +27,12 @@ def upgrade() -> None:
         sa.Column('id', sa.Integer(), nullable=False),
         sa.Column('uuid', sa.String(length=36), nullable=False),
         sa.Column('title', sa.String(length=200), nullable=False),
-        sa.Column('url', sa.String(length=1000), nullable=False),
+        sa.Column('url', sa.String(length=2000), nullable=False),
+        sa.Column('url_hash', sa.String(length=64), nullable=False),
         sa.Column('description', sa.Text(), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=False),
         sa.PrimaryKeyConstraint('id'),
-        sa.UniqueConstraint('url'),
+        sa.UniqueConstraint('url_hash'),
     )
     op.create_index(op.f('ix_sources_uuid'), 'sources', ['uuid'], unique=True)
     op.create_table(
@@ -85,6 +86,8 @@ def upgrade() -> None:
         sa.Column('enabled', sa.Boolean(), nullable=False),
         sa.Column('ignore_patterns', sa.Text(), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=False),
+        sa.Column('modified_at', sa.DateTime(), nullable=True),
+        sa.Column('last_check', sa.DateTime(), nullable=True),
         sa.ForeignKeyConstraint(
             ['source_id'],
             ['sources.id'],

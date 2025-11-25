@@ -28,7 +28,8 @@ class SourceModel(Base):
     id = Column(Integer, primary_key=True)
     uuid = Column(String(36), unique=True, nullable=False, index=True)
     title = Column(String(200), nullable=False)
-    url = Column(String(1000), nullable=False, unique=True)
+    url = Column(String(2000), nullable=False)
+    url_hash = Column(String(64), nullable=False, unique=True)
     description = Column(Text)
     created_at = Column(
         DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)

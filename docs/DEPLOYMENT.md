@@ -165,7 +165,22 @@ docker-compose down -v
 - Health check: http://localhost:8000/health
 - API docs: http://localhost:8000/docs
 
-### 3. Test Database Connection
+### 3. Create Admin User
+
+After the application starts, create your first admin user:
+
+```bash
+# Create admin user
+docker compose exec web regsight-user create admin admin@example.com --password YourSecurePassword
+
+# Verify user was created
+docker compose exec web regsight-user list
+
+# Get user details
+docker compose exec web regsight-user info admin
+```
+
+### 4. Test Database Connection
 
 ```bash
 # Connect to MySQL container
@@ -174,10 +189,11 @@ docker-compose exec db mysql -u regsight -pregsight_dev_password regsight_watche
 # Run queries
 SHOW TABLES;
 SELECT * FROM sources LIMIT 5;
+SELECT * FROM users;
 exit
 ```
 
-### 4. Test Migrations
+### 5. Test Migrations
 
 ```bash
 # Access web container
@@ -290,7 +306,7 @@ mysql -h DATABASE_HOST -u USERNAME -p DATABASE_NAME < backup.sql
 
 ### 1. Create Admin User
 
-After first deployment, create an admin user:
+After first deployment, create an admin user using the CLI:
 
 ```bash
 # Access the app console
@@ -298,29 +314,26 @@ doctl apps logs APP_ID --type run
 
 # Or use web console's "Console" tab
 
-# Inside container, run Python:
-python
+# Inside container, create admin user
+regsight-user create admin admin@example.com --password YourSecurePassword
 
-# Create admin user
-from regsight.infrastructure.database.models import User
-from regsight.infrastructure.database.connection import get_session
-from regsight.application.auth_service import AuthService
+# Verify user was created
+regsight-user list
 
-session = next(get_session())
-auth_service = AuthService()
+# Get detailed user info
+regsight-user info admin
+```
 
-# Hash password
-hashed = auth_service.hash_password("your-secure-password")
-
-# Create user
-admin = User(
-    username="admin",
-    email="admin@example.com",
-    hashed_password=hashed,
-    is_active=True
-)
-session.add(admin)
-session.commit()
+**Available CLI Commands:**
+```bash
+# User management commands
+regsight-user create <username> <email> --password <pwd>  # Create new user
+regsight-user reset-password <username>                   # Reset password
+regsight-user list [--active-only]                        # List all users
+regsight-user activate <username>                         # Activate user
+regsight-user deactivate <username>                       # Deactivate user
+regsight-user delete <username> [--force]                 # Delete user
+regsight-user info <username>                             # Show user details
 ```
 
 ### 2. Migrate POC Data (Optional)

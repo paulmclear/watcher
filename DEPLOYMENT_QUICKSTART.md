@@ -67,6 +67,9 @@ docker-compose up --build
 # Access app
 open http://localhost:8000
 
+# Create admin user
+docker compose exec web regsight-user create admin admin@example.com --password SecurePass
+
 # View logs
 docker-compose logs -f web
 
@@ -89,7 +92,11 @@ docker-compose down
 
 ## Next Steps
 
-1. Create admin user (see `docs/DEPLOYMENT.md#post-deployment-configuration`)
+1. **Create admin user:**
+   ```bash
+   # Access DigitalOcean console or use CLI
+   regsight-user create admin admin@example.com --password SecurePassword
+   ```
 2. Add your first regulatory source
 3. Create a watcher
 4. Monitor for changes

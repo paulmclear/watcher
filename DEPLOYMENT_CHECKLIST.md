@@ -113,7 +113,8 @@ Use this checklist to ensure a smooth deployment to DigitalOcean App Platform.
 
 ### 3. Create Admin User
 - [ ] Access app console via DigitalOcean or CLI
-- [ ] Run admin user creation script (see `docs/DEPLOYMENT.md`)
+- [ ] Create admin user: `regsight-user create admin admin@example.com --password SecurePassword`
+- [ ] Verify user created: `regsight-user list`
 - [ ] Test login with admin credentials
 - [ ] Verify admin can access all sections
 
@@ -287,6 +288,11 @@ curl http://localhost:8000/health
 
 # View logs
 docker-compose logs -f web
+
+# User management (inside container)
+docker compose exec web regsight-user create admin admin@example.com --password SecurePass
+docker compose exec web regsight-user list
+docker compose exec web regsight-user reset-password admin
 
 # Deploy via CLI
 doctl apps create --spec .do/app.yaml

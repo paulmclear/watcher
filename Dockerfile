@@ -58,6 +58,10 @@ COPY --from=builder --chown=regsight:regsight /app/.venv /app/.venv
 # Copy application code
 COPY --chown=regsight:regsight . .
 
+# Install the package itself (now that we have the source code)
+# This needs to run as root before switching to regsight user
+RUN /app/.venv/bin/pip install --no-deps -e .
+
 # Create storage directory with proper permissions
 RUN mkdir -p /app/storage/snapshots /app/storage/diffs && \
     chown -R regsight:regsight /app/storage

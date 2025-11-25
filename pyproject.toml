@@ -38,7 +38,7 @@ apscheduler = "^3.10"
 pydantic = {extras = ["email"], version = "^2.0"}
 pydantic-settings = "^2.0"
 
-# CLI (legacy POC - to be replaced)
+# CLI
 typer = "^0.15.1"
 rich = "^13.9.4"
 
@@ -73,6 +73,9 @@ linkify-it-py = "^2.0"
 omit = [
     "tests/*",
 ]
+
+[tool.poetry.scripts]
+regsight-user = "regsight.cli.user_management:main"
 
 [tool.ruff.format]
 quote-style = "single"

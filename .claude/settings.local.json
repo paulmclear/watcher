@@ -18,7 +18,10 @@
       "Bash(lsof:*)",
       "Bash(xargs kill:*)",
       "Bash(poetry run ruff:*)",
-      "Bash(poetry run:*)"
+      "Bash(poetry run:*)",
+      "Bash(docker compose:*)",
+      "Bash(alembic current:*)",
+      "Bash(regsight-user reset-password:*)"
     ],
     "deny": [],
     "ask": []

@@ -55,7 +55,7 @@ See [docs/CODING_PRACTICE.md](docs/CODING_PRACTICE.md) for comprehensive archite
 ### Prerequisites
 - Python 3.11+
 - Poetry (dependency management)
-- MySQL 8.0+ (development and production)
+- MySQL 8.0+ (local development) or PostgreSQL 16+ (production)
 
 ### Installation
 ```bash

@@ -13,11 +13,11 @@
 name: regsight-watcher
 region: nyc
 
-# Database component - Managed MySQL
+# Database component - Managed PostgreSQL
 databases:
   - name: regsight-db
-    engine: MYSQL
-    version: "8"
+    engine: PG
+    version: "16"
     production: true
     # Size options: db-s-1vcpu-1gb, db-s-1vcpu-2gb, db-s-2vcpu-4gb
     size: db-s-1vcpu-1gb

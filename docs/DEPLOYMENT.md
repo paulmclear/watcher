@@ -77,7 +77,7 @@ git push origin main
    - DigitalOcean will automatically detect `.do/app.yaml`
    - Review the configuration
    - The spec defines:
-     - MySQL database (db-s-1vcpu-1gb)
+     - PostgreSQL database (db-s-1vcpu-1gb)
      - Web service (basic-xs instance)
      - Environment variables
      - Health checks
@@ -93,16 +93,16 @@ git push origin main
    - Paste your generated key
 
 6. **Review Resources**
-   - Database: MySQL 8.0 (1 vCPU, 1 GB RAM, 10 GB storage)
+   - Database: PostgreSQL 16 (1 vCPU, 1 GB RAM, 10 GB storage)
    - Web Service: Basic XS (512 MB RAM, 1 vCPU)
    - Estimated cost: ~$17-20/month
 
 7. **Deploy**
    - Click "Create Resources"
    - DigitalOcean will:
-     - Provision the MySQL database
+     - Provision the PostgreSQL database
      - Build your Docker image from GitHub
-     - Run database migrations
+     - Run database migrations (Alembic works with both MySQL and PostgreSQL)
      - Deploy the application
      - Set up health monitoring
 
@@ -183,7 +183,7 @@ docker compose exec web regsight-user info admin
 ### 4. Test Database Connection
 
 ```bash
-# Connect to MySQL container
+# Connect to MySQL container (local development uses MySQL)
 docker-compose exec db mysql -u regsight -pregsight_dev_password regsight_watcher
 
 # Run queries
@@ -192,6 +192,8 @@ SELECT * FROM sources LIMIT 5;
 SELECT * FROM users;
 exit
 ```
+
+**Note**: Local development uses MySQL via Docker Compose, while DigitalOcean production uses PostgreSQL. Both are supported by SQLAlchemy and Alembic migrations.
 
 ### 5. Test Migrations
 
@@ -256,8 +258,8 @@ doctl apps update APP_ID --env KEY=VALUE --encrypt
 ### Automatic Setup (DigitalOcean)
 
 DigitalOcean automatically:
-- Provisions a MySQL 8.0 database
-- Injects `DATABASE_URL` environment variable
+- Provisions a PostgreSQL 16 database
+- Injects `DATABASE_URL` environment variable (automatically converted from `postgres://` to `postgresql+psycopg2://`)
 - Connects the web service to the database
 - Manages backups and monitoring
 
@@ -273,8 +275,8 @@ alembic upgrade head && uvicorn src.regsight.web.app:app --host 0.0.0.0 --port 8
 # Get database connection details
 doctl apps list-databases APP_ID
 
-# Connect using provided credentials
-mysql -h hostname -u username -p database_name
+# Connect using provided credentials (PostgreSQL)
+psql -h hostname -U username -d database_name
 ```
 
 **Run Migrations Manually:**

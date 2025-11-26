@@ -1,13 +1,34 @@
 """Application configuration using Pydantic settings."""
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
-    # Database
+    # Database (supports both MySQL and PostgreSQL)
+    # Local dev (MySQL): mysql+pymysql://user:pass@host/db
+    # Production (PostgreSQL): postgresql://user:pass@host/db or postgres://user:pass@host/db
     database_url: str = 'mysql+pymysql://regsight:password@localhost/regsight_watcher'
+
+    @field_validator('database_url')
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        """Normalize database URL for SQLAlchemy compatibility.
+
+        DigitalOcean provides postgres:// URLs, but SQLAlchemy requires postgresql://
+        Also ensures proper driver specification.
+        """
+        # Convert postgres:// to postgresql://
+        if v.startswith('postgres://'):
+            v = v.replace('postgres://', 'postgresql://', 1)
+
+        # If PostgreSQL URL doesn't have a driver, add psycopg2
+        if v.startswith('postgresql://') and '+' not in v.split('://')[0]:
+            v = v.replace('postgresql://', 'postgresql+psycopg2://', 1)
+
+        return v
 
     # Storage
     storage_path: str = './storage/snapshots'
